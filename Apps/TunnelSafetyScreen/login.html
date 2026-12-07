@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登录 · 隧道施工安全管理平台</title>
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/login.css">
+</head>
+<body class="login-page">
+
+<div class="login-bg">
+  <div class="login-bg__rings"></div>
+  <div class="login-bg__rails">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
+      <g transform="translate(40 0)">
+      <!-- 隧道底部导轨（透视） -->
+      <g stroke="rgba(96,180,255,.20)" stroke-width="1.4" fill="none">
+        <path d="M600 470 L 60 900"/>
+        <path d="M600 470 L 340 900"/>
+        <path d="M600 470 L 620 900"/>
+        <path d="M600 470 L 900 900"/>
+        <path d="M600 470 L 1180 900"/>
+        <path d="M600 470 L 1560 900"/>
+      </g>
+      <g stroke="rgba(140,215,255,.42)" stroke-width="2" fill="none">
+        <path d="M600 470 L 300 900"/>
+        <path d="M600 470 L 960 900"/>
+      </g>
+      <!-- 拱顶弧线 -->
+      <g stroke="rgba(96,180,255,.16)" stroke-width="1.2" fill="none">
+        <path d="M250 120 Q 600 300 950 120"/>
+        <path d="M330 200 Q 600 350 870 200"/>
+        <path d="M410 280 Q 600 400 790 280"/>
+      </g>
+      </g>
+    </svg>
+  </div>
+  <div class="login-bg__glow"></div>
+  <div class="login-bg__vignette"></div>
+</div>
+
+<!-- 品牌区 -->
+<div class="login-brand">
+  <div class="login-brand__row">
+    <svg class="login-brand__logo" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <path d="M24 3 43 13.5v21L24 45 5 34.5v-21L24 3z" stroke="#38e1ff" stroke-opacity=".7" stroke-width="1.4"/>
+      <path d="M24 8 38 16v16L24 40 10 32V16L24 8z" stroke="#2f8dff" stroke-opacity=".4"/>
+      <path d="M15 33V25a9 9 0 0 1 18 0v8" stroke="#9de3ff" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="24" cy="23" r="2.8" fill="#38e1ff"/>
+    </svg>
+    <span class="login-brand__name">永思科技 · 智慧工地</span>
+  </div>
+
+  <h1 class="login-brand__title">隧道施工<br>安全管理平台</h1>
+  <p class="login-brand__en">TUNNEL CONSTRUCTION SAFETY MANAGEMENT PLATFORM</p>
+
+  <ul class="login-brand__feats">
+    <li><span>01</span>人员定位 · 门禁考勤 · 实时轨迹</li>
+    <li><span>02</span>气体监测 · 安全步距 · 超限预警</li>
+    <li><span>03</span>视频监控 · 进度管理 · 党建引领</li>
+  </ul>
+</div>
+
+<!-- 登录卡 -->
+<main class="login-card" role="main">
+  <div class="login-card__corner login-card__corner--tl"></div>
+  <div class="login-card__corner login-card__corner--br"></div>
+
+  <header class="login-card__hd">
+    <h2>用户登录</h2>
+    <span>USER LOGIN</span>
+  </header>
+
+  <form class="login-form" id="loginForm" novalidate>
+    <label class="field" for="username">
+      <span class="field__label">用户名称</span>
+      <span class="field__box">
+        <svg class="field__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c0-3.8 3.2-6.6 7.2-6.6s7.2 2.8 7.2 6.6" stroke-linecap="round"/>
+        </svg>
+        <input id="username" name="username" type="text" autocomplete="username"
+               placeholder="请输入用户名称" value="root" spellcheck="false">
+      </span>
+    </label>
+
+    <label class="field" for="password">
+      <span class="field__label">用户密码</span>
+      <span class="field__box">
+        <svg class="field__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <rect x="4.5" y="10.5" width="15" height="9.5" rx="2"/>
+          <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" stroke-linecap="round"/>
+        </svg>
+        <input id="password" name="password" type="password" autocomplete="current-password"
+               placeholder="请输入用户密码">
+        <button class="field__eye" type="button" id="togglePwd" aria-label="显示密码" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/>
+            <circle cx="12" cy="12" r="2.8"/>
+          </svg>
+        </button>
+      </span>
+    </label>
+
+    <div class="login-form__row">
+      <label class="check">
+        <input type="checkbox" id="remember" checked>
+        <span class="check__box"></span>
+        <span>记住账号</span>
+      </label>
+      <a class="link" href="#" id="linkQr">扫码登录</a>
+    </div>
+
+    <p class="login-form__err" id="loginErr" role="alert"></p>
+
+    <button class="btn-login" type="submit" id="btnLogin">
+      <span>登 录</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M5 12h13M12 6l6 6-6 6"/>
+      </svg>
+    </button>
+
+    <p class="login-form__hint">
+      演示账号 <b>root</b> / <b>root@2025</b> · 仅前端演示，不连接真实业务接口
+    </p>
+  </form>
+
+  <footer class="login-card__ft">
+    <span>© 2026 永思科技 · 隧道施工安全管理平台</span>
+    <span>v1.0.0</span>
+  </footer>
+
+  <!-- 二维码登录浮层 -->
+  <div class="qr" id="qrPanel">
+    <div class="qr__box">
+      <svg viewBox="0 0 84 84" aria-label="演示二维码">
+        <rect width="84" height="84" fill="#e8f4ff"/>
+        <g fill="#06183a">
+          <rect x="6" y="6" width="20" height="20"/><rect x="10" y="10" width="12" height="12" fill="#e8f4ff"/><rect x="14" y="14" width="4" height="4"/>
+          <rect x="58" y="6" width="20" height="20"/><rect x="62" y="10" width="12" height="12" fill="#e8f4ff"/><rect x="66" y="14" width="4" height="4"/>
+          <rect x="6" y="58" width="20" height="20"/><rect x="10" y="62" width="12" height="12" fill="#e8f4ff"/><rect x="14" y="66" width="4" height="4"/>
+          <rect x="32" y="8" width="4" height="4"/><rect x="40" y="8" width="4" height="4"/><rect x="48" y="12" width="4" height="4"/>
+          <rect x="34" y="18" width="4" height="4"/><rect x="42" y="22" width="4" height="4"/><rect x="50" y="20" width="4" height="4"/>
+          <rect x="8" y="32" width="4" height="4"/><rect x="16" y="34" width="4" height="4"/><rect x="24" y="32" width="4" height="4"/>
+          <rect x="32" y="32" width="4" height="4"/><rect x="40" y="34" width="4" height="4"/><rect x="48" y="32" width="4" height="4"/>
+          <rect x="56" y="34" width="4" height="4"/><rect x="64" y="32" width="4" height="4"/><rect x="72" y="34" width="4" height="4"/>
+          <rect x="12" y="42" width="4" height="4"/><rect x="20" y="44" width="4" height="4"/><rect x="36" y="42" width="4" height="4"/>
+          <rect x="44" y="44" width="4" height="4"/><rect x="52" y="42" width="4" height="4"/><rect x="60" y="44" width="4" height="4"/>
+          <rect x="68" y="42" width="4" height="4"/><rect x="32" y="52" width="4" height="4"/><rect x="40" y="56" width="4" height="4"/>
+          <rect x="48" y="52" width="4" height="4"/><rect x="56" y="56" width="4" height="4"/><rect x="64" y="52" width="4" height="4"/>
+          <rect x="72" y="56" width="4" height="4"/><rect x="36" y="64" width="4" height="4"/><rect x="44" y="68" width="4" height="4"/>
+          <rect x="52" y="64" width="4" height="4"/><rect x="60" y="68" width="4" height="4"/><rect x="68" y="64" width="4" height="4"/>
+        </g>
+      </svg>
+      <p>请使用平台移动端扫码登录</p>
+    </div>
+  </div>
+</main>
+
+<script src="assets/js/login.js"></script>
+</body>
+</html>

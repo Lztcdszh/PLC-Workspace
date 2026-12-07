@@ -1,0 +1,1345 @@
+/* =========================================================
+   隧道施工安全管理平台 · 大屏主界面
+   ========================================================= */
+body.screen-page {
+  overflow: hidden;
+  background: var(--c-bg-0);
+}
+
+#screen {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: 50% 50%;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(80% 60% at 50% 8%, rgba(24, 86, 180, 0.55), transparent 70%),
+    radial-gradient(50% 40% at 12% 88%, rgba(18, 70, 150, 0.4), transparent 72%),
+    radial-gradient(50% 40% at 90% 84%, rgba(20, 78, 165, 0.32), transparent 72%),
+    linear-gradient(180deg, #061634 0%, #030c20 55%, #020917 100%);
+  overflow: hidden;
+}
+
+/* 星点 + 网格底纹 */
+#screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1.4px 1.4px at 12% 18%, rgba(180, 224, 255, 0.85), transparent),
+    radial-gradient(1.2px 1.2px at 28% 62%, rgba(160, 210, 255, 0.7), transparent),
+    radial-gradient(1.6px 1.6px at 44% 12%, rgba(200, 235, 255, 0.6), transparent),
+    radial-gradient(1.2px 1.2px at 62% 74%, rgba(170, 218, 255, 0.68), transparent),
+    radial-gradient(1.5px 1.5px at 76% 26%, rgba(190, 230, 255, 0.72), transparent),
+    radial-gradient(1.2px 1.2px at 88% 58%, rgba(160, 210, 255, 0.6), transparent),
+    radial-gradient(1.3px 1.3px at 6% 44%, rgba(190, 230, 255, 0.55), transparent),
+    radial-gradient(1.1px 1.1px at 52% 46%, rgba(170, 218, 255, 0.45), transparent);
+  background-repeat: no-repeat;
+  animation: twinkle 7s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+#screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(70, 140, 220, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(70, 140, 220, 0.045) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(70% 60% at 50% 45%, #000 25%, transparent 82%);
+  pointer-events: none;
+}
+
+@keyframes twinkle {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* =========================================================
+   顶部栏
+   ========================================================= */
+.topbar {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 88px;
+  padding: 0 20px;
+  flex: none;
+}
+
+.topbar__bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(9, 40, 88, 0.92), rgba(5, 20, 48, 0.35) 78%, transparent);
+}
+
+.topbar__bg::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 900px;
+  height: 78px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, rgba(38, 122, 232, 0.5), rgba(12, 48, 104, 0.06));
+  clip-path: polygon(0 0, 100% 0, 87% 100%, 13% 100%);
+}
+
+.topbar__bg::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(92, 182, 255, 0.7) 18%, rgba(92, 182, 255, 0.7) 82%, transparent);
+  box-shadow: 0 0 14px rgba(92, 182, 255, 0.5);
+}
+
+/* 品牌 */
+.brand {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-self: start;
+}
+
+.brand__logo {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  filter: drop-shadow(0 0 10px rgba(56, 225, 255, 0.55));
+}
+
+.brand__title {
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  line-height: 1.15;
+  background: linear-gradient(180deg, #ffffff 12%, #a8d4ff 88%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 26px rgba(80, 170, 255, 0.45);
+}
+
+.brand__sub {
+  margin-top: 3px;
+  font-family: var(--font-num);
+  font-size: 9px;
+  letter-spacing: 1.6px;
+  color: rgba(150, 196, 240, 0.7);
+  white-space: nowrap;
+}
+
+/* 导航 */
+.nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: center;
+}
+
+.nav__tab {
+  position: relative;
+  height: 38px;
+  padding: 0 24px;
+  font-size: 15px;
+  letter-spacing: 1px;
+  color: var(--c-text-2);
+  background: linear-gradient(180deg, rgba(18, 62, 128, 0.6), rgba(9, 32, 70, 0.35));
+  border: 1px solid rgba(72, 150, 240, 0.22);
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  transition: 0.2s ease;
+}
+
+.nav__tab:hover {
+  color: #e8f4ff;
+  border-color: rgba(92, 182, 255, 0.55);
+  background: linear-gradient(180deg, rgba(30, 96, 190, 0.7), rgba(12, 44, 96, 0.45));
+}
+
+.nav__tab.is-active {
+  color: #ffffff;
+  font-weight: 600;
+  border-color: rgba(120, 205, 255, 0.9);
+  background: linear-gradient(180deg, rgba(47, 141, 255, 0.95), rgba(20, 74, 160, 0.85));
+  box-shadow: 0 0 18px rgba(47, 141, 255, 0.55);
+}
+
+.nav__tab.is-active::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 2px;
+  background: var(--c-cyan);
+  box-shadow: 0 0 10px var(--c-cyan);
+}
+
+/* 右侧信息 */
+.topbar__right {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-self: end;
+}
+
+.proj-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 12px;
+  font-size: 13px;
+  color: #e3f0ff;
+  border: 1px solid var(--c-line);
+  border-radius: 3px;
+  background: rgba(10, 40, 88, 0.45);
+}
+
+.proj-pick__tag {
+  font-size: 11px;
+  color: var(--c-cyan);
+  letter-spacing: 1px;
+}
+
+.clock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.15;
+}
+
+.clock__date {
+  font-size: 11px;
+  color: var(--c-text-3);
+  letter-spacing: 0.5px;
+}
+
+.clock__time {
+  font-family: var(--font-num);
+  font-size: 22px;
+  letter-spacing: 1.5px;
+  color: #eaf6ff;
+  text-shadow: 0 0 14px rgba(56, 225, 255, 0.5);
+}
+
+/* =========================================================
+   主体三栏
+   ========================================================= */
+.layout {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 424px minmax(0, 1fr) 424px;
+  gap: 16px;
+  padding: 6px 18px 0;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+}
+
+/* =========================================================
+   左：项目概况 KPI
+   ========================================================= */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  height: 100%;
+}
+
+.kpi {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+  border: 1px solid rgba(72, 150, 240, 0.18);
+  border-radius: 3px;
+  background: linear-gradient(120deg, rgba(24, 80, 158, 0.42), rgba(8, 28, 62, 0.18));
+  overflow: hidden;
+}
+
+.kpi::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, var(--c-cyan), transparent);
+  opacity: 0.8;
+}
+
+.kpi__ico {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  color: var(--c-cyan);
+  opacity: 0.9;
+}
+
+.kpi__v {
+  font-family: var(--font-num);
+  font-size: 27px;
+  line-height: 1;
+  letter-spacing: 1px;
+  color: #ffffff;
+  text-shadow: 0 0 16px rgba(56, 225, 255, 0.65);
+}
+
+.kpi__v small {
+  font-size: 12px;
+  margin-left: 3px;
+  color: var(--c-text-2);
+  letter-spacing: 0;
+}
+
+.kpi__l {
+  margin-top: 5px;
+  font-size: 11.5px;
+  color: var(--c-text-2);
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+/* =========================================================
+   左：考勤
+   ========================================================= */
+.att-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 112px;
+}
+
+.donut {
+  position: relative;
+  width: 108px;
+  height: 108px;
+  flex: none;
+}
+
+.donut svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.donut__c {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+
+.donut__c b {
+  font-family: var(--font-num);
+  font-size: 24px;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 0 14px rgba(56, 225, 255, 0.7);
+}
+
+.donut__c span {
+  font-size: 10.5px;
+  color: var(--c-text-3);
+  letter-spacing: 0.5px;
+}
+
+.stat-list {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+}
+
+.stat-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 6px 8px;
+  border-left: 2px solid rgba(56, 225, 255, 0.5);
+  background: linear-gradient(90deg, rgba(30, 92, 176, 0.3), transparent);
+}
+
+.stat-list dt,
+.stat-list .k {
+  font-size: 11.5px;
+  color: var(--c-text-2);
+  white-space: nowrap;
+}
+
+.stat-list .v {
+  font-family: var(--font-num);
+  font-size: 19px;
+  color: #eaf6ff;
+  margin-left: auto;
+}
+
+.stat-list .u {
+  font-size: 10.5px;
+  color: var(--c-text-3);
+}
+
+.chart-box {
+  position: relative;
+  height: calc(100% - 120px);
+  margin-top: 4px;
+}
+
+.chart-box__hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 20px;
+  font-size: 11.5px;
+  color: var(--c-text-3);
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--c-text-2);
+}
+
+.legend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: 1px;
+  vertical-align: middle;
+}
+
+/* =========================================================
+   中：舞台
+   ========================================================= */
+.stage {
+  position: relative;
+  flex: 2.15;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(90% 70% at 50% 40%, rgba(24, 92, 190, 0.28), transparent 72%),
+    linear-gradient(180deg, rgba(6, 26, 60, 0.7), rgba(3, 13, 32, 0.55));
+  overflow: hidden;
+}
+
+.stage__hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 42px;
+  padding: 0 14px;
+  flex: none;
+  border-bottom: 1px solid rgba(72, 150, 240, 0.16);
+  background: linear-gradient(90deg, rgba(18, 66, 134, 0.55), transparent 70%);
+}
+
+.stage__title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: #eaf5ff;
+}
+
+.stage__title::before {
+  content: "";
+  width: 3px;
+  height: 15px;
+  margin-right: 2px;
+  background: var(--c-orange);
+  box-shadow: 0 0 10px rgba(255, 122, 47, 0.9);
+}
+
+.stage__title .en {
+  font-family: var(--font-num);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 1.4px;
+  color: rgba(200, 226, 255, 0.45);
+}
+
+.stage__body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.view {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease;
+}
+
+.view.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* 舞台上的浮动指标 */
+.chips {
+  position: absolute;
+  left: 14px;
+  top: 12px;
+  display: flex;
+  gap: 8px;
+  z-index: 3;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 11px;
+  font-size: 11.5px;
+  color: var(--c-text-2);
+  border: 1px solid rgba(72, 150, 240, 0.28);
+  border-radius: 2px;
+  background: rgba(8, 32, 72, 0.78);
+  backdrop-filter: blur(2px);
+}
+
+.chip b {
+  font-family: var(--font-num);
+  font-size: 15px;
+  color: #fff;
+  text-shadow: 0 0 12px rgba(56, 225, 255, 0.65);
+}
+
+/* 舞台右下角小图例 */
+.stage__legend {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  display: flex;
+  gap: 14px;
+  padding: 6px 12px;
+  font-size: 11px;
+  color: var(--c-text-2);
+  border: 1px solid rgba(72, 150, 240, 0.22);
+  border-radius: 2px;
+  background: rgba(8, 32, 72, 0.7);
+  z-index: 3;
+}
+
+.stage__legend i {
+  display: inline-block;
+  width: 16px;
+  height: 4px;
+  margin-right: 5px;
+  vertical-align: middle;
+  border-radius: 2px;
+}
+
+/* 隧道平面 SVG */
+.plan-svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* 视频墙 */
+.video-wall {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 10px;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, rgba(8, 32, 72, 0.6), rgba(3, 14, 34, 0.4));
+}
+
+.cam {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(72, 150, 240, 0.25);
+  border-radius: 2px;
+  background:
+    linear-gradient(180deg, rgba(14, 40, 76, 0.9), rgba(4, 14, 30, 0.95));
+}
+
+.cam__noise {
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(120, 190, 255, 0.055) 0 1px, transparent 1px 3px),
+    radial-gradient(60% 60% at 50% 45%, rgba(40, 110, 200, 0.35), transparent 72%);
+  animation: flicker 5s steps(2) infinite;
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.62;
+  }
+}
+
+.cam__scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -30%;
+  height: 26%;
+  background: linear-gradient(180deg, transparent, rgba(120, 205, 255, 0.14), transparent);
+  animation: scan 5.5s linear infinite;
+}
+
+@keyframes scan {
+  to {
+    top: 110%;
+  }
+}
+
+.cam__meta {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: rgba(198, 226, 255, 0.8);
+}
+
+.cam__meta--top {
+  top: 7px;
+}
+
+.cam__meta--bottom {
+  bottom: 7px;
+  color: rgba(150, 190, 230, 0.7);
+  font-family: var(--font-num);
+  letter-spacing: 0.6px;
+}
+
+.cam__rec {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #ff8b96;
+}
+
+.cam__icon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(140, 200, 255, 0.28);
+}
+
+.cam__icon svg {
+  width: 34px;
+  height: 34px;
+}
+
+/* =========================================================
+   右：预警 / 步距 / 环境
+   ========================================================= */
+.warn-chips {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.warn-chip {
+  padding: 6px 8px;
+  border: 1px solid rgba(72, 150, 240, 0.2);
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(26, 84, 162, 0.4), rgba(8, 28, 60, 0.2));
+  text-align: center;
+}
+
+.warn-chip b {
+  display: block;
+  font-family: var(--font-num);
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+.warn-chip span {
+  font-size: 10.5px;
+  color: var(--c-text-3);
+  white-space: nowrap;
+}
+
+.warn-chip--danger b {
+  color: var(--c-red);
+  text-shadow: 0 0 14px rgba(255, 77, 94, 0.6);
+}
+
+.warn-chip--warn b {
+  color: var(--c-yellow);
+  text-shadow: 0 0 14px rgba(255, 200, 69, 0.55);
+}
+
+.warn-chip--ok b {
+  color: var(--c-green);
+  text-shadow: 0 0 14px rgba(46, 224, 138, 0.5);
+}
+
+.warn-chart {
+  height: calc(100% - 66px);
+}
+
+/* 步距 */
+.step-wrap {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 6px;
+}
+
+.step-svg {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+}
+
+.step-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.step-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--c-text-2);
+}
+
+.step-row .name {
+  width: 108px;
+  flex: none;
+}
+
+.step-row .meter {
+  flex: 1;
+}
+
+.step-row .v {
+  width: 58px;
+  flex: none;
+  text-align: right;
+  font-family: var(--font-num);
+  font-size: 13px;
+  color: #eaf6ff;
+}
+
+/* 气体 */
+.gas-list {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  gap: 4px;
+}
+
+.gas-row {
+  display: grid;
+  grid-template-columns: 62px 1fr 74px 42px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 2px;
+  transition: background 0.2s;
+}
+
+.gas-row:hover {
+  background: rgba(47, 141, 255, 0.1);
+}
+
+.gas-row__name {
+  font-size: 12px;
+  color: var(--c-text);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.gas-row__val {
+  text-align: right;
+  font-family: var(--font-num);
+  font-size: 15px;
+  color: #eaf6ff;
+}
+
+.gas-row__val small {
+  font-size: 10px;
+  color: var(--c-text-3);
+  margin-left: 2px;
+}
+
+.gas-row__st {
+  text-align: right;
+  font-size: 11px;
+}
+
+/* =========================================================
+   底部预警滚动条
+   ========================================================= */
+.ticker {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 18px;
+  flex: none;
+  border-top: 1px solid rgba(72, 150, 240, 0.2);
+  background: linear-gradient(180deg, rgba(8, 30, 68, 0.7), rgba(3, 12, 28, 0.9));
+}
+
+.ticker__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  height: 24px;
+  padding: 0 12px;
+  font-size: 12px;
+  color: #fff;
+  letter-spacing: 1px;
+  background: linear-gradient(90deg, rgba(255, 77, 94, 0.9), rgba(255, 77, 94, 0.15));
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+
+.ticker__view {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent);
+}
+
+.ticker__track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 44px;
+  height: 24px;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.ticker__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--c-text-2);
+}
+
+.ticker__item time {
+  font-family: var(--font-num);
+  font-size: 12px;
+  color: var(--c-text-3);
+}
+
+.ticker__item .lv {
+  padding: 1px 6px;
+  font-size: 10.5px;
+  border-radius: 2px;
+  border: 1px solid currentColor;
+}
+
+.ticker__meta {
+  flex: none;
+  font-size: 11px;
+  color: var(--c-text-3);
+}
+
+.ticker__meta b {
+  font-family: var(--font-num);
+  font-size: 12px;
+  color: var(--c-cyan);
+}
+
+/* =========================================================
+   视频监控弹窗
+   ========================================================= */
+.modal {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2, 8, 20, 0.72);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  visibility: hidden;
+  transition: 0.25s ease;
+}
+
+.modal.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal__box {
+  position: relative;
+  width: 1180px;
+  height: 660px;
+  padding: 0 14px 14px;
+  border: 1px solid var(--c-line-2);
+  background: linear-gradient(180deg, rgba(9, 36, 78, 0.98), rgba(4, 14, 32, 0.98));
+  box-shadow: 0 0 60px rgba(20, 90, 180, 0.4);
+}
+
+.modal__hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+}
+
+.modal__title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.modal__title::before {
+  content: "";
+  width: 3px;
+  height: 16px;
+  background: var(--c-orange);
+  box-shadow: 0 0 10px var(--c-orange);
+}
+
+.modal__close {
+  width: 30px;
+  height: 30px;
+  color: var(--c-text-2);
+  border: 1px solid var(--c-line);
+  border-radius: 3px;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.modal__close:hover {
+  color: #fff;
+  border-color: var(--c-line-2);
+}
+
+.modal__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 10px;
+  height: calc(100% - 52px);
+}
+
+/* 进场动画 */
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.layout > .col,
+.layout > .center {
+  animation: riseIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.layout > .center {
+  animation-delay: 0.08s;
+}
+
+/* 中间列 */
+.center {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+}
+
+/* =========================================================
+   补充：图表容器 / 定位浮层 / 气体视图
+   ========================================================= */
+.chart-box > canvas {
+  height: calc(100% - 20px);
+}
+
+.gas-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 16px 12px;
+}
+
+.gas-stage__legend {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  flex: none;
+  margin-bottom: 8px;
+  font-size: 11.5px;
+  color: var(--c-text-2);
+}
+
+.gas-stage__legend i {
+  display: inline-block;
+  width: 14px;
+  height: 2px;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+.gas-stage canvas {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+
+/* 人员定位浮层 */
+.person-overlay {
+  position: absolute;
+  right: 14px;
+  top: 54px;
+  z-index: 4;
+  width: 244px;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--c-line-2);
+  border-radius: 2px;
+  background: rgba(6, 24, 54, 0.92);
+  box-shadow: 0 0 26px rgba(20, 90, 180, 0.35);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: 0.3s ease;
+}
+
+#stageBody.show-person .person-overlay {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.person-overlay__hd {
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  color: #dcebff;
+  border-bottom: 1px solid rgba(72, 150, 240, 0.22);
+}
+
+.person-overlay__list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.person-overlay__list li {
+  display: grid;
+  grid-template-columns: 62px 1fr 28px;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--c-text-2);
+}
+
+.person-overlay__list .bar {
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(120, 180, 255, 0.14);
+  overflow: hidden;
+}
+
+.person-overlay__list .bar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.person-overlay__list b {
+  font-family: var(--font-num);
+  font-size: 13px;
+  color: #fff;
+  text-align: right;
+}
+
+/* 平面示意中的标记 */
+.pm-dot {
+  fill: #7fd6ff;
+  filter: drop-shadow(0 0 5px rgba(56, 225, 255, 0.9));
+}
+
+.pm-ring {
+  fill: none;
+  stroke: rgba(56, 225, 255, 0.55);
+  stroke-width: 1;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pmPulse 2.6s ease-out infinite;
+}
+
+@keyframes pmPulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.pm-truck {
+  fill: #ffc845;
+  filter: drop-shadow(0 0 6px rgba(255, 200, 69, 0.9));
+  animation: pmMove 22s linear infinite;
+}
+
+@keyframes pmMove {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(var(--dx, 600px));
+  }
+}
+
+/* 视图切换时隐藏平面图例 */
+#stageBody.is-gas .stage__legend,
+#stageBody.is-step .stage__legend {
+  display: none;
+}
+
+/* ---- 细节修正 ---- */
+.stat-list li {
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.stat-list .v {
+  font-size: 17px;
+}
+
+.step-svg {
+  flex: none;
+  width: 100%;
+  height: 118px;
+}
+
+.step-wrap {
+  justify-content: space-between;
+}
+
+/* =========================================================
+   气体监测：四象限小倍数图
+   ========================================================= */
+.gas-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 10px;
+  padding: 12px 14px 14px;
+}
+
+.gas-cell {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 8px 11px 6px;
+  border: 1px solid rgba(72, 150, 240, 0.2);
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(16, 56, 116, 0.38), rgba(6, 20, 44, 0.28));
+}
+
+.gas-cell__hd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex: none;
+}
+
+.gas-cell__name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: #dcebff;
+}
+
+.gas-cell__val {
+  font-family: var(--font-num);
+  font-size: 21px;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 0 16px rgba(56, 225, 255, 0.5);
+}
+
+.gas-cell__val small {
+  margin-left: 3px;
+  font-size: 10px;
+  color: var(--c-text-3);
+}
+
+.gas-cell__chart {
+  flex: 1;
+  min-height: 0;
+  margin: 4px 0 2px;
+}
+
+.gas-cell__chart canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.gas-cell__ft {
+  display: flex;
+  justify-content: space-between;
+  flex: none;
+  font-size: 10.5px;
+  color: var(--c-text-3);
+}
+
+/* =========================================================
+   人员定位：底部横向工种条
+   ========================================================= */
+#stageBody.show-person .person-overlay {
+  right: auto;
+  left: 50%;
+  top: auto;
+  bottom: 16px;
+  width: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 16px;
+  transform: translateX(-50%);
+  background: rgba(6, 24, 54, 0.92);
+}
+
+#stageBody.show-person .person-overlay__hd {
+  margin: 0;
+  padding: 0 14px 0 0;
+  border: 0;
+  border-right: 1px solid rgba(72, 150, 240, 0.3);
+  white-space: nowrap;
+}
+
+#stageBody.show-person .person-overlay__list {
+  flex-direction: row;
+  gap: 16px;
+}
+
+#stageBody.show-person .person-overlay__list li {
+  grid-template-columns: auto 44px 18px;
+  gap: 6px;
+}
+
+#stageBody.show-person .stage__legend,
+#stageBody.show-person .plan-info {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.plan-info {
+  transition: opacity 0.3s ease;
+}
+
+/* =========================================================
+   摄像头画面：隧道透视底纹
+   ========================================================= */
+.cam::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 34% 52% at 50% 58%, rgba(150, 215, 255, 0.22), transparent 72%),
+    repeating-radial-gradient(ellipse 46% 70% at 50% 58%, transparent 0 15px, rgba(120, 190, 255, 0.08) 15px 16px),
+    linear-gradient(180deg, rgba(6, 20, 42, 0.2) 45%, rgba(3, 12, 26, 0.85));
+  mask-image: linear-gradient(180deg, #000 55%, rgba(0, 0, 0, 0.55));
+}
+
+.cam__icon {
+  opacity: 0.5;
+}
+
+/* 气体 / 步距视图中隐藏浮动指标，避免遮挡 */
+#stageBody.is-gas .chips,
+#stageBody.is-step .chips {
+  display: none;
+}
+
+#stageBody.show-person .person-overlay__list li {
+  grid-template-columns: max-content 44px 18px;
+  white-space: nowrap;
+}
+
+.ticker__meta {
+  padding-left: 14px;
+  border-left: 1px solid rgba(72, 150, 240, 0.22);
+  white-space: nowrap;
+}

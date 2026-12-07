@@ -102,6 +102,10 @@ yarn-error.log*
 Apps/MqttMonitor/config.json
 Apps/MqttMonitor/config.backup-*.json
 Apps/MqttMonitor/data/
+Apps/MqttMonitor/certs/
+.vscode/
+**/.slidep/
+**/.cache/
 Apps/MqttMonitor/_*
 Apps/MqttMonitor/tools/_*
 Apps/MqttMonitor/*.orig

@@ -1130,7 +1130,7 @@ async function main() {
     RS = await readStale();
     check('★ 一个间隔都估不出来 → 阈值是 null（判不了），不是拿 15 秒兜底',
       !!RS && RS.cardThr === null, `thr=${RS && RS.cardThr}`);
-    check('★ 于是不判掉线：三个点位都不标掉线、卡片也不标无数据（宁可晚报也别误报）',
+    check('节拍估不出时不判掉线：三个点位与卡片均不标无数据',
       !!RS && RS.staleTopics.length === 0 && RS.stateText === '正常'
         && !/(^| )is-stale( |$)/.test(RS.stateCls),
       `stale=${JSON.stringify(RS && RS.staleTopics)} state="${RS && RS.stateText}"`);

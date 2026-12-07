@@ -7,7 +7,8 @@
  *       平台同时作为订阅方把数据汇总到看板，不需要另外部署 EMQX / mosquitto。
  *
  * 能力：
- *   - 监听端口、可选账号密码鉴权
+ *   - 明文 TCP 监听，可另开 MQTTS（TLS）监听，两者共用同一个 Broker 实例
+ *   - 可选账号密码鉴权
  *   - 客户端台账（ClientId / IP / 协议版本 / 订阅 / 收发统计 / 在线时长）
  *   - 主动踢掉指定客户端
  *   - 可选数据模拟器：往 broker 里注入工业场站数据，用于没接设备时试跑
@@ -16,6 +17,9 @@
  */
 
 const net = require('net');
+const tls = require('tls');
+const fs = require('fs');
+const path = require('path');
 const os = require('os');
 const { Aedes } = require('aedes');
 
@@ -43,6 +47,9 @@ class EmbeddedBroker {
     this.broker = null;
     this.server = null;
     this.port = 0;
+    this.tlsServer = null;
+    this.tlsPort = 0;
+    this.tlsError = '';
     this.running = false;
     this.listenError = '';
 
@@ -65,7 +72,7 @@ class EmbeddedBroker {
   //  启停
   // ------------------------------------------------------------
   async start(opts = {}) {
-    if (this.running) return { port: this.port };
+    if (this.running) return { port: this.port, tlsPort: this.tlsPort };
 
     const wantPort = Number(opts.port) || 1883;
     if (opts.username !== undefined || opts.password !== undefined) {
@@ -76,12 +83,36 @@ class EmbeddedBroker {
     this._hookEvents();
 
     this.server = net.createServer(this.broker.handle);
-    this.port = await this._listen(wantPort, wantPort === 1883 ? 18830 : wantPort + 1);
+    this.port = await this._listen(this.server, wantPort, wantPort === 1883 ? 18830 : wantPort + 1);
+
+    // 加密监听与明文端口并存，共用同一个 aedes 实例
+    await this._startTls(opts.tls || {});
     this.running = true;
     this.listenError = '';
-    console.log(`[broker] 内置 Broker 已监听 0.0.0.0:${this.port}${this.auth.username ? '（已启用账号鉴权）' : '（允许匿名接入）'}`);
+    console.log(`[broker] 内置 Broker 已监听 0.0.0.0:${this.port}${this.auth.username ? '（已启用账号鉴权）' : '（允许匿名接入）'}${this.tlsPort ? `，MQTTS 0.0.0.0:${this.tlsPort}` : ''}`);
     this._notify();
-    return { port: this.port };
+    return { port: this.port, tlsPort: this.tlsPort };
+  }
+
+  /** 与明文端口共用同一个 Broker 实例，加密端口进来的消息同样进订阅方 */
+  async _startTls(cfg) {
+    if (!cfg || !cfg.enabled) return;
+    try {
+      const certPath = path.isAbsolute(cfg.cert) ? cfg.cert : path.join(__dirname, '..', cfg.cert);
+      const keyPath = path.isAbsolute(cfg.key) ? cfg.key : path.join(__dirname, '..', cfg.key);
+      const tlsOpts = { cert: fs.readFileSync(certPath), key: fs.readFileSync(keyPath) };
+      this.tlsServer = tls.createServer(tlsOpts, this.broker.handle);
+      const wantPort = Number(cfg.port) || 8883;
+      this.tlsPort = await this._listen(this.tlsServer, wantPort, wantPort + 1);
+      this.tlsError = '';
+      console.log(`[broker] MQTTS 已监听 0.0.0.0:${this.tlsPort}`);
+    } catch (err) {
+      this.tlsError = err.message;
+      this.tlsPort = 0;
+      if (this.tlsServer) { try { this.tlsServer.close(); } catch { /* ignore */ } }
+      this.tlsServer = null;
+      console.error(`[broker] MQTTS 启动失败：${err.message}`);
+    }
   }
 
   async stop() {
@@ -99,6 +130,14 @@ class EmbeddedBroker {
     this.server = null;
 
     await new Promise((resolve) => {
+      if (!this.tlsServer) return resolve();
+      this.tlsServer.close(() => resolve());
+    });
+    this.tlsServer = null;
+    this.tlsPort = 0;
+    this.tlsError = '';
+
+    await new Promise((resolve) => {
       if (!this.broker) return resolve();
       try { this.broker.close(() => resolve()); } catch { resolve(); }
     });
@@ -109,7 +148,7 @@ class EmbeddedBroker {
     return { running: false };
   }
 
-  _listen(port, fallback) {
+  _listen(server, port, fallback) {
     return new Promise((resolve, reject) => {
       const tryListen = (p, isFallback) => {
         const onError = (err) => {
@@ -121,9 +160,9 @@ class EmbeddedBroker {
             reject(err);
           }
         };
-        this.server.once('error', onError);
-        this.server.listen(p, '0.0.0.0', () => {
-          this.server.removeListener('error', onError);
+        server.once('error', onError);
+        server.listen(p, '0.0.0.0', () => {
+          server.removeListener('error', onError);
           resolve(p);
         });
       };
@@ -263,18 +302,24 @@ class EmbeddedBroker {
       clientCount: clients.length,
       totals: { ...this.totals },
       addresses: this.getAddresses(),
+      tls: {
+        enabled: !!this.tlsPort,
+        port: this.tlsPort,
+        error: this.tlsError,
+        addresses: this.getAddresses(this.tlsPort),
+      },
       sim: { running: this.sim.running, intervalMs: this.sim.intervalMs },
     };
   }
 
   /** 给设备端用的接入地址（局域网 IP:端口） */
-  getAddresses() {
-    if (!this.port) return [];
-    const out = [`127.0.0.1:${this.port}`];
+  getAddresses(port = this.port) {
+    if (!port) return [];
+    const out = [`127.0.0.1:${port}`];
     const ifaces = os.networkInterfaces();
     for (const name of Object.keys(ifaces)) {
       for (const info of ifaces[name] || []) {
-        if (info.family === 'IPv4' && !info.internal) out.push(`${info.address}:${this.port}`);
+        if (info.family === 'IPv4' && !info.internal) out.push(`${info.address}:${port}`);
       }
     }
     return out;

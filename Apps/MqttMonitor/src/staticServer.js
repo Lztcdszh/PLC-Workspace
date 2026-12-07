@@ -126,7 +126,7 @@ function createServer(ctx) {
 
 /** 接口路由表 */
 async function routeApi(pathname, method, body, url, ctx) {
-  const { bridge, config, broker, history } = ctx;
+  const { bridge, config, broker, history, insight } = ctx;
 
   switch (pathname) {
     // 页面初始化：一次性拿到配置、状态、主题清单、broker 台账
@@ -136,6 +136,7 @@ async function routeApi(pathname, method, body, url, ctx) {
         connection: cfg.connection,
         subscriptions: cfg.subscriptions,
         cards: cfg.cards,
+        points: cfg.points,
         ui: cfg.ui,
         brokerConfig: cfg.broker,
         brokerState: broker.getSnapshot(),
@@ -309,7 +310,8 @@ async function routeApi(pathname, method, body, url, ctx) {
       const port = Number(body.port) || config.load().broker.port || 1883;
       const username = body.username ?? config.load().broker.username ?? '';
       const password = body.password ?? config.load().broker.password ?? '';
-      const started = await broker.start({ port, username, password });
+      const tls = config.load().broker.tls || {};
+      const started = await broker.start({ port, username, password, tls });
       config.save({ broker: { enabled: true, port: started.port, username, password } });
 
       // 按配置自动把平台接到本地 broker，设备一发数据看板就能看到
@@ -386,6 +388,52 @@ async function routeApi(pathname, method, body, url, ctx) {
         startedAt: ctx.startedAt,
         configPath: require('./configStore').CONFIG_PATH,
       };
+
+    // ---------------- 管理平台（public/console.html） ----------------
+
+    // 总览：KPI + 项目聚合 + 告警 + 趋势，一次拿全
+    case '/api/overview': {
+      const snap = bridge.getSnapshot();
+      return insight.overview({
+        bridge: snap,
+        broker: broker.getSnapshot(),
+        history: history ? history.stats() : null,
+      });
+    }
+
+    // 单个项目的明细（点位台账 + 该项目的事件）
+    case '/api/project': {
+      const name = url.searchParams.get('name');
+      if (!name) throw new Error('缺少 name 参数');
+      const detail = insight.projectDetail(name);
+      if (!detail) throw new Error(`项目「${name}」不存在`);
+      return detail;
+    }
+
+    // 告警事件：?limit=&project=&level=&unacked=1
+    case '/api/alarms':
+      return {
+        items: insight.listEvents({
+          limit: Number(url.searchParams.get('limit')) || 100,
+          project: url.searchParams.get('project') || '',
+          level: url.searchParams.get('level') || '',
+          unacked: url.searchParams.get('unacked') === '1',
+        }),
+        unacked: insight.events.filter((e) => !e.acked).length,
+      };
+
+    // 确认告警：{ id } 或 { all: true }
+    case '/api/alarms/ack':
+      return insight.ack(body);
+
+    // 点位定义（阈值 / 显示名 / 单位）
+    case '/api/points':
+      if (method === 'POST') return insight.setPoint(body.topic, body);
+      return insight.points();
+
+    // 趋势（分钟级消息量）
+    case '/api/trend':
+      return insight.trend();
 
     default:
       return undefined;

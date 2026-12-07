@@ -1,5 +1,5 @@
 /* ============================================================
-   MQTT 实时数据监视平台 —— 前端逻辑
+   综合场站大宗骨料智慧管控平台 —— 实时看板前端逻辑
    零依赖：原生 WebSocket + Canvas 绘图
    ============================================================ */
 (function () {
@@ -121,7 +121,9 @@
   const PX_PER_POINT = 4;        // 画布横向 1px 最多摆几个点，再多也是重复像素
 
   /** 多曲线配色：第一条沿用主题蓝，其余按顺序取 */
-  const SERIES_COLORS = ['#22d3ee', '#a78bfa', '#34d399', '#fbbf24', '#f472b6', '#60a5fa', '#f87171', '#2dd4bf'];
+  // 曲线配色：500 档（不深不浅）。原先是深色大屏用的霓虹色（#22d3ee/#a78bfa…），
+  // 压在白色卡片上又浅又飘、几乎看不清线；深色下 500 档照样够亮。
+  const SERIES_COLORS = ['#0ea5b7', '#8b5cf6', '#10b981', '#e8890c', '#ec4899', '#3b82f6', '#ef4444', '#14b8a6'];
 
   // ---------------- 全局状态 ----------------
   const S = {
@@ -1076,6 +1078,7 @@
       t.lastTs = rec.ts;
       t.lastPayload = rec.payload;
       t.lastNum = rec.num;
+      t.lastJson = rec.json;
       S.topics.set(rec.topic, t);
 
       // 日志（回放的历史不写流水，避免刚打开页面就刷屏）
@@ -1753,7 +1756,7 @@
   function isStale(card) {
     if (!card || !card.lastTs) return false;
     const thr = staleThreshold(card);
-    if (!thr) return false;        // 节拍还估不出来 → 先不判，宁可晚报也别误报
+    if (!thr) return false;        // 节拍估不出时不判定
     return Date.now() - card.lastTs > thr;
   }
 
@@ -2574,7 +2577,7 @@
       ctx.moveTo(plotX0, y);
       ctx.lineTo(plotX1, y);
       ctx.stroke();
-      ctx.globalAlpha = 0.95;
+      ctx.globalAlpha = 0.78;
       ctx.fillStyle = refColor;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
@@ -2672,7 +2675,7 @@
       // 面积渐变只给单条曲线，多条叠加会糊成一片
       if (solo && n >= 2) {
         const grad = ctx.createLinearGradient(0, plotY0, 0, plotY1);
-        grad.addColorStop(0, hexToRgba(color, .22));
+        grad.addColorStop(0, hexToRgba(color, .12));
         grad.addColorStop(1, hexToRgba(color, 0));
         ctx.beginPath();
         ctx.moveTo(X(0, n), plotY1);
@@ -3137,6 +3140,22 @@
     renderTopics();
   }
 
+  /**
+   * 侧栏主题行的读数：优先「点位名 + 数值」，取不到数值才退回压扁的原始报文。
+   * 网关报文里 tag/name/address 才是人认得的部分，其余字段（dataType、ts…）
+   * 对"现在多少"没有帮助，压掉。
+   */
+  function topicReadout(t) {
+    const js = (t && t.lastJson && typeof t.lastJson === 'object' && !Array.isArray(t.lastJson)) ? t.lastJson : null;
+    let prefix = '';
+    if (js) prefix = String(js.tag || js.name || js.address || '').trim();
+    if (prefix.length > 16) prefix = prefix.slice(0, 16) + '…';
+    if (t && Number.isFinite(t.lastNum)) return { prefix, value: fmtNum(t.lastNum) };
+    const raw = String((t && t.lastPayload) == null ? '' : t.lastPayload).replace(/\s+/g, ' ').trim();
+    const cut = raw.length > 22 ? raw.slice(0, 22) + '…' : raw;
+    return { prefix: '', value: cut || '—' };
+  }
+
   function renderTopics(skipFooter) {
     const box = $('topicList');
     const filter = S.topicFilter.trim().toLowerCase();
@@ -3176,9 +3195,16 @@
         <button class="t-add" title="${btnTitle}">${onBoard || inGroup ? '✓' : '+'}</button>
       `;
       div.querySelector('.t-name').textContent = t.topic;
-      const valText = String(t.lastPayload ?? '').slice(0, 60);
-      div.querySelector('.t-val').textContent =
-        `${valText}   ·  ${t.count.toLocaleString('en-US')} 条  ·  ${fmtTime(t.lastTs)}`;
+      // 读数行：点位名 + 数值（数字走 CSS 的 <b>），后面才是条数和时间。
+      // 原来是把原始报文整条倒出来，一行里全是 "tag":"…","address":"…"，
+      // 现场扫这一行只想知道"这个点位现在多少"，别的都是噪声。
+      const ro = topicReadout(t);
+      const valEl = div.querySelector('.t-val');
+      if (ro.prefix) valEl.appendChild(document.createTextNode(`${ro.prefix} `));
+      const numEl = document.createElement('b');
+      numEl.textContent = ro.value;
+      valEl.appendChild(numEl);
+      valEl.appendChild(document.createTextNode(`　·　${t.count.toLocaleString('en-US')} 条　·　${fmtTime(t.lastTs)}`));
       div.querySelector('.t-add').addEventListener('click', (e) => {
         e.stopPropagation();
         if (S.cardMap.has(t.topic)) return;      // 自己已有卡：不动它（卡上有 ✕）

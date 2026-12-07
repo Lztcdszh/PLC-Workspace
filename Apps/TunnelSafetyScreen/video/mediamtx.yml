@@ -1,0 +1,102 @@
+##############################################################
+# MediaMTX 配置示例：摄像头 RTSP → WebRTC / LL-HLS / 录像
+# 用法：把本文件放到 mediamtx 可执行文件同目录，改名 mediamtx.yml
+# 文档：https://github.com/bluenviron/mediamtx
+##############################################################
+
+logLevel: info
+logDestinations: [stdout]
+
+# ---- 管理 API（前端拉点位列表 / 健康检查用）----
+api: yes
+apiAddress: :9997
+
+# ---- RTSP（摄像头拉流入口，也可给 NVR 回推）----
+rtsp: yes
+rtspAddress: :8554
+rtspTransports: [tcp]          # 隧道内网络丢包多，强制 TCP 比 UDP 稳
+
+# ---- WebRTC（延迟最低，大屏实时墙主用）----
+webrtc: yes
+webrtcAddress: :8889           # HTTP/WHIP/WHEP 端点，路径 /<path>/whep
+webrtcLocalUDPAddress: :8189   # 媒体走 UDP，注意防火墙放行
+# 🔴 多网卡/NAT 必须显式声明对外可达的 IP，否则浏览器拿到的是内网回环地址 → 一直 connecting
+# 本机有两块业务网段（192.168.7.x 与 192.168.0.x），两个都写上：
+# 大屏从哪个网段打开都能连通，不用改配置
+webrtcAdditionalHosts: [192.168.7.103, 192.168.0.2]
+webrtcICEServers2: []          # 同一内网无需 STUN/TURN；跨公网再加
+
+# ---- LL-HLS（iOS Safari / 弱网降级，延迟 2~5s）----
+hls: yes
+hlsAddress: :8888
+hlsVariant: lowLatency
+hlsSegmentDuration: 1s
+hlsPartDuration: 200ms
+
+srt: no
+rtmp: no
+
+# ---- 全局默认 ----
+pathDefaults:
+  # 有人看才拉流，无人 10s 后断开 → 9 路摄像头不会把工控机压垮
+  sourceOnDemand: yes
+  sourceOnDemandCloseAfter: 10s
+  # 录像（回放用），1 小时切片，保留 7 天
+  record: no
+  recordPath: ./recordings/%path/%Y-%m-%d_%H-%M-%S-%f
+  recordFormat: fmp4
+  recordSegmentDuration: 1h
+  recordDeleteAfter: 7d
+
+paths:
+  # ============ 左洞掌子面 ============
+  # 海康 RTSP 规则：/Streaming/Channels/101 = 通道1主码流，102 = 子码流
+  cam01:
+    source: rtsp://admin:密码@192.168.7.51:554/Streaming/Channels/102   # 子码流：大屏多画面墙用
+    record: yes
+  cam01_hd:
+    source: rtsp://admin:密码@192.168.7.51:554/Streaming/Channels/101   # 主码流：单路放大时才拉
+    record: no
+
+  # ============ 右洞掌子面 ============
+  cam02:
+    source: rtsp://admin:密码@192.168.7.52:554/Streaming/Channels/102
+    record: yes
+  cam02_hd:
+    source: rtsp://admin:密码@192.168.7.52:554/Streaming/Channels/101
+    record: no
+
+  # ============ 大华 RTSP 规则（对照用）============
+  # rtsp://user:pass@ip:554/cam/realmonitor?channel=1&subtype=1   # subtype 0=主码流 1=子码流
+  cam05:
+    source: rtsp://admin:密码@192.168.7.55:554/cam/realmonitor?channel=1&subtype=1
+
+  # ============ 没接入的设备：占位，前端会显示"离线" ============
+  cam03:
+    source: publisher             # 允许其他端推流到 rtsp://本机:8554/cam03
+  cam04:
+    source: publisher
+  cam06:
+    source: publisher
+
+  # ============ 车载 MDVR（渣土车 / 罐车 / 自卸车）============
+  # 前提：品牌车载机且已开通 RTSP，且工地能路由到它（4G 需 VPN 组网，见 README 第六节）
+  # 海康车载录像机：通道 n → 主码流 n01、子码流 n02（n = 1..8）
+  # 车机本地已在录像，这里不要再开 record，否则双份存储
+  mdvr01_ch1:
+    source: rtsp://admin:密码@10.8.1.21:554/Streaming/Channels/102   # 1 路 驾驶室
+    record: no
+  mdvr01_ch2:
+    source: rtsp://admin:密码@10.8.1.21:554/Streaming/Channels/202   # 2 路 车前
+    record: no
+  mdvr01_ch3:
+    source: rtsp://admin:密码@10.8.1.21:554/Streaming/Channels/302   # 3 路 车厢/货箱
+    record: no
+
+  # 大华车载 MNVR：channel=n & subtype=1（子码流）
+  mdvr02_ch1:
+    source: rtsp://admin:密码@10.8.1.22:554/cam/realmonitor?channel=1&subtype=1
+    record: no
+
+  # 🔴 部标机（JT/T 1078 + 808，中交兴路 / 博实结 / 多数营运车机）**没有标准 RTSP**，
+  #    必须先由 GB28181/JT1078 平台转出 RTSP 再填在这里，详见 README 第六节。

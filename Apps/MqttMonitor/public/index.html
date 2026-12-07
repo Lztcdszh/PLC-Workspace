@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MQTT 实时数据监视平台</title>
+<title>综合场站大宗骨料智慧管控平台 · 实时看板</title>
+<meta name="description" content="场站骨料库存盘点与设备状态监控的实时数据看板">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -11,17 +12,17 @@
 <header class="topbar">
   <div class="brand">
     <span class="brand-dot" id="connDot"></span>
-    <span class="brand-name">MQTT 监视平台</span>
+    <span class="brand-name">综合场站大宗骨料智慧管控平台</span>
     <span class="brand-sub" id="connText">未连接</span>
   </div>
 
   <div class="meta" id="statMeta">--</div>
 
-  <!-- 看板健康度汇总：只在"有卡片掉线、或有成员点位掉线"时出现，点一下跳到第一张出问题的卡片。
-       遵守"别堆面板"的约定，这里就是一行字，没问题时整条隐藏。 -->
+  <!-- 看板异常汇总：仅有卡片或成员点位掉线时显示，点击跳转到对应卡片；正常时隐藏。 -->
   <span class="stat-alert" id="statAlert" hidden></span>
 
   <div class="topbar-actions">
+    <a class="btn btn-ghost" href="/console.html" title="打开管理平台（项目总览 / 告警中心 / 数据查询 / 系统设置）">管理平台</a>
     <button class="btn btn-ghost btn-icon" id="btnTheme" title="深色 / 浅色">🌙</button>
     <button class="btn btn-ghost btn-icon" id="btnPause" title="暂停画面刷新（数据继续接收）">⏸</button>
     <button class="btn btn-ghost btn-icon" id="btnReset" title="清空历史数据与统计">🗑</button>

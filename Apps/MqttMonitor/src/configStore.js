@@ -44,9 +44,19 @@ const DEFAULTS = {
     autoConnect: true, // 平台自身是否自动订阅本地 broker
     simEnabled: true,  // 数据模拟器（没接真实设备时让页面有数据）
     simIntervalMs: 1000,
+    // 加密接入（MQTTS）：与明文端口并存，共用同一个 Broker 实例
+    tls: {
+      enabled: false,            // 默认关闭，不影响现有明文接入
+      port: 8883,
+      cert: 'certs/broker.crt',  // 相对项目根目录，也可填绝对路径
+      key: 'certs/broker.key',
+    },
   },
   // ---- 看板卡片 ----
   cards: [],
+  // ---- 点位定义（管理平台用）：主题 -> { name, unit, low, high, project } ----
+  // 留空则按报文里的 tag/unit 与主题前缀自动推断；配了阈值才会判超限。
+  points: {},
   // ---- 历史数据落盘（SQLite，重启不丢）----
   history: {
     enabled: true,     // 关掉则退回纯内存（重启即清空）

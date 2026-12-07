@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>隧道施工安全管理平台 · 总览大屏</title>
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/screen.css">
+</head>
+<body class="screen-page">
+
+<div id="screen">
+
+  <!-- ================= 顶部栏 ================= -->
+  <header class="topbar">
+    <div class="topbar__bg"></div>
+
+    <div class="brand">
+      <svg class="brand__logo" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M24 3 43 13.5v21L24 45 5 34.5v-21L24 3z" stroke="#38e1ff" stroke-opacity=".55" stroke-width="1.4"/>
+        <path d="M24 8 38 16v16L24 40 10 32V16L24 8z" stroke="#2f8dff" stroke-opacity=".35" stroke-width="1"/>
+        <path d="M15 33V25a9 9 0 0 1 18 0v8" stroke="#7fd6ff" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M24 33V27" stroke="#38e1ff" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="24" cy="23" r="2.6" fill="#38e1ff"/>
+      </svg>
+      <div>
+        <h1 class="brand__title">隧道施工安全管理平台</h1>
+        <p class="brand__sub">TUNNEL CONSTRUCTION SAFETY MANAGEMENT PLATFORM</p>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <button class="nav__tab is-active" data-view="plan">总览大屏</button>
+      <button class="nav__tab" data-view="person">人员定位</button>
+      <button class="nav__tab" data-view="gas">气体监测</button>
+      <button class="nav__tab" data-view="step">安全步距</button>
+    </nav>
+
+    <div class="topbar__right">
+      <div class="proj-pick" title="当前项目">
+        <span class="proj-pick__tag">项目</span>
+        <span>渝宿隧道</span>
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 4l3 3 3-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      </div>
+      <div class="clock">
+        <span class="clock__date" id="clockDate">2026-10-21 星期三</span>
+        <strong class="clock__time" id="clockTime">16:20:33</strong>
+      </div>
+      <button class="icon-btn" id="btnVideo" title="视频监控" aria-label="视频监控">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <rect x="2.5" y="6.5" width="13" height="11" rx="2"/><path d="M15.5 11l6-3.4v8.8l-6-3.4" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <button class="icon-btn" id="btnFull" title="全屏显示" aria-label="全屏显示">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+          <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>
+        </svg>
+      </button>
+      <a class="icon-btn" href="login.html" title="退出登录" aria-label="退出登录">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <path d="M15 4h3.5a1.5 1.5 0 0 1 1.5 1.5v13a1.5 1.5 0 0 1-1.5 1.5H15"/><path d="M10 8l-4 4 4 4M6 12h9"/>
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <!-- ================= 主体 ================= -->
+  <div class="layout">
+
+    <!-- ---------- 左栏 ---------- -->
+    <div class="col">
+
+      <section class="panel" style="flex:1.06">
+        <div class="panel__hd">
+          <h3 class="panel__title">项目概况 <i class="en">Project Overview</i></h3>
+          <div class="panel__extra"><span class="dot dot--pulse" style="color:var(--c-green)"></span>实时</div>
+        </div>
+        <div class="panel__bd kpi-grid">
+          <div class="kpi">
+            <svg class="kpi__ico" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M4 26V15a12 12 0 0 1 24 0v11"/><path d="M10 26V16a6 6 0 0 1 12 0v10" stroke-opacity=".55"/>
+            </svg>
+            <div>
+              <div class="kpi__v"><span data-count="40">0</span><small>座</small></div>
+              <div class="kpi__l">在建隧道</div>
+            </div>
+          </div>
+          <div class="kpi">
+            <svg class="kpi__ico" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="14" cy="11" r="4.4"/><path d="M5 27c0-4.7 4-8.4 9-8.4s9 3.7 9 8.4"/><path d="M23 8.5a3.6 3.6 0 0 1 0 7" stroke-opacity=".55"/>
+            </svg>
+            <div>
+              <div class="kpi__v"><span data-count="3855">0</span><small>人</small></div>
+              <div class="kpi__l">参建人员</div>
+            </div>
+          </div>
+          <div class="kpi">
+            <svg class="kpi__ico" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M3 20h13V9h7l4 6v5h2"/><circle cx="9" cy="23" r="3"/><circle cx="23" cy="23" r="3"/>
+            </svg>
+            <div>
+              <div class="kpi__v"><span data-count="35">0</span><small>辆</small></div>
+              <div class="kpi__l">施工车辆</div>
+            </div>
+          </div>
+          <div class="kpi">
+            <svg class="kpi__ico" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="5" y="7" width="22" height="15" rx="2"/><path d="M11 25h10M16 22v3"/><path d="M13 13l3-3 3 3v3h-6v-3z" stroke-opacity=".6"/>
+            </svg>
+            <div>
+              <div class="kpi__v"><span data-count="46">0</span><small>台</small></div>
+              <div class="kpi__l">监测设备</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" style="flex:1.9">
+        <div class="panel__hd">
+          <h3 class="panel__title">人员考勤 <i class="en">Attendance</i></h3>
+          <div class="panel__extra">今日</div>
+        </div>
+        <div class="panel__bd">
+          <div class="att-top">
+            <div class="donut">
+              <svg viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(120,180,255,.13)" stroke-width="9"/>
+                <circle id="donutArc" cx="60" cy="60" r="52" fill="none" stroke="url(#gDonut)" stroke-width="9"
+                        stroke-linecap="round" stroke-dasharray="327" stroke-dashoffset="327"
+                        style="transition:stroke-dashoffset 1s cubic-bezier(.22,1,.36,1)"/>
+                <defs>
+                  <linearGradient id="gDonut" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#2f8dff"/><stop offset="1" stop-color="#38e1ff"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div class="donut__c">
+                <b id="inTunnelNum">0</b>
+                <span>洞内人数</span>
+              </div>
+            </div>
+            <ul class="stat-list">
+              <li><span class="k">今日出勤</span><span class="v num">228</span><span class="u">人</span></li>
+              <li><span class="k">应到</span><span class="v num">356</span><span class="u">人</span></li>
+              <li><span class="k">出勤率</span><span class="v num">64.0</span><span class="u">%</span></li>
+              <li><span class="k">本月</span><span class="v num">1284</span><span class="u">人次</span></li>
+            </ul>
+          </div>
+          <div class="chart-box">
+            <div class="chart-box__hd">
+              <span>近 7 日出勤趋势</span>
+              <span class="legend"><i style="background:#2f8dff"></i>出勤人数</span>
+            </div>
+            <canvas id="chartAtt"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" style="flex:1.9">
+        <div class="panel__hd">
+          <h3 class="panel__title">车辆考勤 <i class="en">Vehicle Access</i></h3>
+          <div class="panel__extra">今日</div>
+        </div>
+        <div class="panel__bd">
+          <div class="att-top" style="height:96px">
+            <ul class="stat-list" style="grid-template-columns:1fr 1fr">
+              <li><span class="k">今日进出</span><span class="v num">132</span><span class="u">车次</span></li>
+              <li><span class="k">在场车辆</span><span class="v num">11</span><span class="u">辆</span></li>
+              <li><span class="k">平均在场</span><span class="v num">2.6</span><span class="u">h</span></li>
+              <li><span class="k">异常滞留</span><span class="v num" style="color:var(--c-yellow)">1</span><span class="u">辆</span></li>
+            </ul>
+          </div>
+          <div class="chart-box" style="height:calc(100% - 104px)">
+            <div class="chart-box__hd">
+              <span>近 7 日进出场车次</span>
+              <span class="legend"><i style="background:#38e1ff"></i>车次</span>
+            </div>
+            <canvas id="chartCar"></canvas>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ---------- 中栏 ---------- -->
+    <div class="center">
+
+      <section class="stage">
+        <div class="stage__hd">
+          <h2 class="stage__title" id="stageTitle">隧道施工平面示意 <i class="en">Tunnel Plan View</i></h2>
+          <div class="panel__extra">
+            <span>数据时间 <b class="num" id="stageTime" style="color:var(--c-cyan)">16:20:33</b></span>
+          </div>
+        </div>
+
+        <div class="stage__body" id="stageBody">
+
+          <div class="chips">
+            <div class="chip"><span>洞内人数</span><b id="chipIn">86</b></div>
+            <div class="chip"><span>今日进洞</span><b id="chipToday">132</b></div>
+            <div class="chip"><span>在线设备</span><b id="chipDev">45</b><span style="color:var(--c-text-3)">/46</span></div>
+            <div class="chip"><span>步距预警</span><b id="chipWarn" style="color:var(--c-yellow)">12</b></div>
+          </div>
+
+          <!-- 平面示意 -->
+          <div class="view is-active" id="viewPlan">
+            <svg class="plan-svg" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid meet">
+              <defs>
+                <linearGradient id="tubeDone" gradientUnits="userSpaceOnUse" x1="136" y1="200" x2="944" y2="320">
+                  <stop offset="0" stop-color="#0f4787" stop-opacity=".95"/>
+                  <stop offset=".55" stop-color="#1e6cbb" stop-opacity=".95"/>
+                  <stop offset="1" stop-color="#2f9fdc" stop-opacity=".95"/>
+                </linearGradient>
+                <linearGradient id="tubeWait" gradientUnits="userSpaceOnUse" x1="904" y1="200" x2="1116" y2="320">
+                  <stop offset="0" stop-color="#2f8dff" stop-opacity=".28"/>
+                  <stop offset="1" stop-color="#2f8dff" stop-opacity=".05"/>
+                </linearGradient>
+                <linearGradient id="rockBand" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#0c3163" stop-opacity=".6"/>
+                  <stop offset="1" stop-color="#061a3a" stop-opacity="0"/>
+                </linearGradient>
+                <linearGradient id="portalG" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#2f8dff" stop-opacity=".45"/>
+                  <stop offset="1" stop-color="#38e1ff" stop-opacity=".12"/>
+                </linearGradient>
+                <filter id="pGlow" x="-80%" y="-80%" width="260%" height="260%">
+                  <feGaussianBlur stdDeviation="6" result="b"/>
+                  <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+                <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%">
+                  <feGaussianBlur stdDeviation="16"/>
+                </filter>
+              </defs>
+
+              <!-- 岩层与整体氛围 -->
+              <path d="M0 70 C 240 30, 420 120, 660 92 S 1000 40, 1200 78 L1200 0 L0 0 Z" fill="url(#rockBand)"/>
+              <ellipse cx="600" cy="260" rx="540" ry="185" fill="rgba(30,110,220,.13)" filter="url(#softGlow)"/>
+
+              <!-- 洞口（拱门） -->
+              <g>
+                <rect x="66" y="158" width="74" height="84" rx="12" fill="url(#portalG)" stroke="#5fb2ff" stroke-opacity=".8" stroke-width="1.6"/>
+                <rect x="66" y="278" width="74" height="84" rx="12" fill="url(#portalG)" stroke="#5fb2ff" stroke-opacity=".8" stroke-width="1.6"/>
+                <text x="103" y="142" fill="#9fc8ef" font-size="12.5" text-anchor="middle">进口洞门</text>
+                <text x="103" y="384" fill="#9fc8ef" font-size="12.5" text-anchor="middle">出口洞门</text>
+              </g>
+
+              <!-- 左洞（上行线） -->
+              <path d="M136 200 H904" stroke="url(#tubeDone)" stroke-width="54" stroke-linecap="round" fill="none"/>
+              <path d="M904 200 H1116" stroke="rgba(47,141,255,.20)" stroke-width="54" stroke-linecap="round" fill="none" stroke-dasharray="12 10"/>
+              <path d="M904 200 H1116" stroke="rgba(90,180,255,.35)" stroke-width="1.4" stroke-dasharray="12 10" fill="none"/>
+              <path d="M150 178 H892" stroke="rgba(190,240,255,.38)" stroke-width="1.4" fill="none"/>
+              <path d="M150 222 H892" stroke="rgba(90,170,240,.22)" stroke-width="1.2" fill="none"/>
+              <path d="M150 200 H1100" stroke="rgba(210,245,255,.45)" stroke-width="1" stroke-dasharray="16 14" fill="none"/>
+
+              <!-- 右洞（下行线） -->
+              <path d="M136 320 H944" stroke="url(#tubeDone)" stroke-width="54" stroke-linecap="round" fill="none" opacity=".9"/>
+              <path d="M944 320 H1116" stroke="rgba(47,141,255,.18)" stroke-width="54" stroke-linecap="round" fill="none" stroke-dasharray="12 10"/>
+              <path d="M944 320 H1116" stroke="rgba(90,180,255,.3)" stroke-width="1.4" stroke-dasharray="12 10" fill="none"/>
+              <path d="M150 298 H932" stroke="rgba(190,240,255,.32)" stroke-width="1.4" fill="none"/>
+              <path d="M150 342 H932" stroke="rgba(90,170,240,.2)" stroke-width="1.2" fill="none"/>
+              <path d="M150 320 H1100" stroke="rgba(210,245,255,.4)" stroke-width="1" stroke-dasharray="16 14" fill="none"/>
+
+              <!-- 横通道 -->
+              <path d="M430 200 V320" stroke="rgba(56,225,255,.5)" stroke-width="20" stroke-linecap="round"/>
+              <path d="M662 200 V320" stroke="rgba(56,225,255,.3)" stroke-width="16" stroke-linecap="round"/>
+              <text x="430" y="266" fill="#8fdcff" font-size="11.5" text-anchor="middle" stroke="#03122c" stroke-width="3.5" paint-order="stroke">横通道</text>
+              <text x="662" y="266" fill="#8fdcff" font-size="11.5" text-anchor="middle" stroke="#03122c" stroke-width="3.5" paint-order="stroke" opacity=".8">横通道</text>
+
+              <!-- 斜井 -->
+              <g>
+                <path d="M624 40 C 624 92, 620 140, 620 176" stroke="rgba(56,225,255,.22)" stroke-width="24" fill="none" stroke-linecap="round"/>
+                <path d="M624 40 C 624 92, 620 140, 620 176" stroke="rgba(143,220,255,.65)" stroke-width="1.2" fill="none" stroke-dasharray="7 6"/>
+                <text x="640" y="52" fill="#9fc8ef" font-size="12" stroke="#03122c" stroke-width="3.5" paint-order="stroke">1 号斜井</text>
+              </g>
+
+              <!-- 二衬完成线 -->
+              <line x1="780" y1="160" x2="780" y2="238" stroke="rgba(46,224,138,.8)" stroke-width="2" stroke-dasharray="7 5"/>
+              <text x="786" y="152" fill="#5fe0a5" font-size="11.5" stroke="#03122c" stroke-width="3.5" paint-order="stroke">二衬 K12+650</text>
+              <line x1="820" y1="282" x2="820" y2="360" stroke="rgba(46,224,138,.8)" stroke-width="2" stroke-dasharray="7 5"/>
+              <text x="826" y="376" fill="#5fe0a5" font-size="11.5" stroke="#03122c" stroke-width="3.5" paint-order="stroke">二衬 K12+680</text>
+
+              <!-- 掌子面：左洞 -->
+              <line x1="904" y1="166" x2="904" y2="234" stroke="rgba(255,122,47,.35)" stroke-width="9" stroke-linecap="round"/>
+              <line x1="904" y1="166" x2="904" y2="234" stroke="#ff8b3d" stroke-width="3" stroke-linecap="round"/>
+              <path d="M904 200 l17 -10 v20 z" fill="#ff9a5a"/>
+              <text x="912" y="146" fill="#ffb98a" font-size="12.5" stroke="#03122c" stroke-width="3.5" paint-order="stroke">左洞掌子面</text>
+              <text x="912" y="162" fill="#c8a184" font-size="11" stroke="#03122c" stroke-width="3.5" paint-order="stroke">D1K12+760</text>
+              <!-- 掌子面：右洞 -->
+              <line x1="944" y1="286" x2="944" y2="354" stroke="rgba(255,122,47,.35)" stroke-width="9" stroke-linecap="round"/>
+              <line x1="944" y1="286" x2="944" y2="354" stroke="#ff8b3d" stroke-width="3" stroke-linecap="round"/>
+              <path d="M944 320 l17 -10 v20 z" fill="#ff9a5a"/>
+              <text x="952" y="386" fill="#ffb98a" font-size="12.5" stroke="#03122c" stroke-width="3.5" paint-order="stroke">右洞掌子面</text>
+              <text x="952" y="402" fill="#c8a184" font-size="11" stroke="#03122c" stroke-width="3.5" paint-order="stroke">D1K12+800</text>
+
+              <!-- 洞名 -->
+              <text x="160" y="190" fill="#dceeff" font-size="12" stroke="#03122c" stroke-width="3.5" paint-order="stroke">左洞 上行线</text>
+              <text x="160" y="354" fill="#dceeff" font-size="12" stroke="#03122c" stroke-width="3.5" paint-order="stroke">右洞 下行线</text>
+
+              <!-- 掌子面延伸线 -->
+              <line x1="904" y1="232" x2="904" y2="430" stroke="rgba(255,122,47,.26)" stroke-width="1" stroke-dasharray="4 6"/>
+              <line x1="944" y1="352" x2="944" y2="430" stroke="rgba(255,122,47,.26)" stroke-width="1" stroke-dasharray="4 6"/>
+
+              <!-- 人员 / 车辆标记（JS 注入） -->
+              <g id="planMarkers"></g>
+
+              <!-- 桩号刻度 -->
+              <line x1="140" y1="430" x2="1120" y2="430" stroke="rgba(120,180,255,.28)" stroke-width="1"/>
+              <g stroke="rgba(120,180,255,.38)" stroke-width="1">
+                <line x1="140" y1="424" x2="140" y2="436"/><line x1="300" y1="424" x2="300" y2="436"/>
+                <line x1="460" y1="424" x2="460" y2="436"/><line x1="620" y1="424" x2="620" y2="436"/>
+                <line x1="780" y1="424" x2="780" y2="436"/><line x1="940" y1="424" x2="940" y2="436"/>
+                <line x1="1100" y1="424" x2="1100" y2="436"/>
+              </g>
+              <g fill="#6f96c2" font-size="11" text-anchor="middle" font-family="Bahnschrift, sans-serif">
+                <text x="140" y="456">K12+000</text><text x="300" y="456">K12+160</text>
+                <text x="460" y="456">K12+320</text><text x="620" y="456">K12+480</text>
+                <text x="780" y="456">K12+640</text><text x="940" y="456">K12+800</text>
+                <text x="1100" y="456">K12+960</text>
+              </g>
+              <g class="plan-info" font-size="11.5" fill="#7fa6d4">
+                <text x="140" y="488">左洞 已开挖 760 m · 剩余 200 m（至出口 K12+960）</text>
+                <text x="140" y="508">右洞 已开挖 800 m · 剩余 160 m（至出口 K12+960）</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- 人员定位浮层 -->
+          <div class="person-overlay" id="personOverlay">
+            <div class="person-overlay__hd">洞内人员工种分布</div>
+            <ul class="person-overlay__list" id="personRoles"></ul>
+          </div>
+
+          <!-- 气体监测 -->
+          <div class="view" id="viewGas">
+            <div class="gas-grid" id="gasGrid"></div>
+          </div>
+
+          <!-- 安全步距 -->
+          <div class="view" id="viewStep">
+            <svg class="plan-svg" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid meet">
+              <defs>
+                <linearGradient id="sgA" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#1a5fb0" stop-opacity=".5"/><stop offset="1" stop-color="#38e1ff" stop-opacity=".55"/>
+                </linearGradient>
+                <linearGradient id="sgB" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#154a8c" stop-opacity=".45"/><stop offset="1" stop-color="#2f8dff" stop-opacity=".5"/>
+                </linearGradient>
+                <linearGradient id="sgC" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#0f3a6e" stop-opacity=".4"/><stop offset="1" stop-color="#2ee08a" stop-opacity=".35"/>
+                </linearGradient>
+              </defs>
+
+              <text x="60" y="58" fill="#cfe6ff" font-size="15">三台阶法 · 安全步距纵剖面示意</text>
+              <text x="60" y="80" fill="#6f96c2" font-size="12">开挖方向 →</text>
+
+              <!-- 隧道纵剖面 -->
+              <rect x="120" y="150" width="880" height="220" fill="rgba(10,36,74,.5)" stroke="rgba(90,180,255,.35)"/>
+              <!-- 分段 -->
+              <rect x="454" y="150" width="140" height="220" fill="url(#sgC)"/>
+              <rect x="594" y="150" width="322" height="220" fill="url(#sgB)"/>
+              <rect x="916" y="150" width="84" height="220" fill="url(#sgA)"/>
+              <!-- 掌子面 -->
+              <rect x="1000" y="150" width="10" height="220" fill="url(#hatch)" stroke="#ff7a2f" stroke-opacity=".8"/>
+              <text x="1054" y="262" fill="#ffb98a" font-size="13" text-anchor="middle">掌子面</text>
+
+              <!-- 分区标注 -->
+              <g fill="#9fc8ef" font-size="12.5" text-anchor="middle">
+                <text x="523" y="268">仰拱区</text>
+                <text x="755" y="268">下台阶</text>
+                <text x="958" y="268">上台阶</text>
+              </g>
+
+              <!-- 台阶轮廓 -->
+              <path d="M454 150 H1000" stroke="rgba(120,190,255,.45)" stroke-width="1.5" fill="none"/>
+              <path d="M594 226 H916" stroke="rgba(120,190,255,.3)" stroke-width="1.5" stroke-dasharray="5 4"/>
+              <path d="M916 300 H1000" stroke="rgba(120,190,255,.3)" stroke-width="1.5" stroke-dasharray="5 4"/>
+
+              <!-- 尺寸标注 -->
+              <g stroke="#5fb2ff" stroke-width="1.2">
+                <line x1="454" y1="410" x2="454" y2="440"/><line x1="594" y1="410" x2="594" y2="440"/>
+                <line x1="916" y1="410" x2="916" y2="440"/><line x1="1000" y1="410" x2="1000" y2="440"/>
+                <line x1="594" y1="432" x2="916" y2="432"/><line x1="916" y1="432" x2="1000" y2="432"/>
+              </g>
+              <g fill="#eaf6ff" font-size="13" text-anchor="middle" font-family="Bahnschrift, sans-serif">
+                <text x="755" y="424">46 m</text>
+                <text x="958" y="424" fill="#ffc845">12 m</text>
+              </g>
+              <text x="727" y="462" fill="#6f96c2" font-size="11.5" text-anchor="middle">下台阶距掌子面（规范 ≤ 40 m）</text>
+              <text x="958" y="462" fill="#ffc845" font-size="11.5" text-anchor="middle" opacity=".85">上台阶距下台阶（≤ 12 m）</text>
+
+              <!-- 二衬 -->
+              <rect x="300" y="150" width="154" height="220" fill="rgba(46,224,138,.10)"/>
+              <path d="M300 150 V370" stroke="#2ee08a" stroke-width="2"/>
+              <text x="377" y="262" fill="#5fe0a5" font-size="12" text-anchor="middle">二衬完成段</text>
+              <text x="377" y="284" fill="#4aae82" font-size="11" text-anchor="middle">K12+520</text>
+
+              <!-- 状态提示 -->
+              <g>
+                <rect x="120" y="486" width="360" height="52" rx="3" fill="rgba(255,200,69,.08)" stroke="rgba(255,200,69,.45)"/>
+                <circle cx="146" cy="512" r="5" fill="#ffc845"/>
+                <text x="164" y="509" fill="#ffd873" font-size="13">上台阶步距 12 m，已达规范上限</text>
+                <text x="164" y="528" fill="#9a8b5c" font-size="11.5">建议暂停上台阶开挖，跟进下台阶支护</text>
+              </g>
+              <g>
+                <rect x="496" y="486" width="330" height="52" rx="3" fill="rgba(46,224,138,.07)" stroke="rgba(46,224,138,.35)"/>
+                <circle cx="522" cy="512" r="5" fill="#2ee08a"/>
+                <text x="540" y="509" fill="#7fe8b6" font-size="13">下台阶步距 46 m，超限 6 m</text>
+                <text x="540" y="528" fill="#5f8f7c" font-size="11.5">需在下循环内完成仰拱闭合</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="stage__legend">
+            <span><i style="background:linear-gradient(90deg,#1b6fd8,#38e1ff)"></i>已开挖</span>
+            <span><i style="background:rgba(47,141,255,.25)"></i>未开挖</span>
+            <span><i style="background:#ff7a2f"></i>掌子面</span>
+            <span><i style="background:#2ee08a"></i>二衬完成</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="video-wall" style="flex:1">
+        <div class="cam">
+          <div class="cam__noise"></div><div class="cam__scan"></div>
+          <div class="cam__meta cam__meta--top"><span>左洞 掌子面</span><span class="cam__rec"><span class="dot dot--pulse" style="color:#ff4d5e"></span>REC</span></div>
+          <div class="cam__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="6.5" width="13" height="11" rx="2"/><path d="M15.5 11l6-3.4v8.8l-6-3.4"/></svg></div>
+          <div class="cam__meta cam__meta--bottom"><span>CAM-01</span><span>2026-10-21 16:20:41</span></div>
+        </div>
+        <div class="cam">
+          <div class="cam__noise"></div><div class="cam__scan"></div>
+          <div class="cam__meta cam__meta--top"><span>右洞 掌子面</span><span class="cam__rec"><span class="dot dot--pulse" style="color:#ff4d5e"></span>REC</span></div>
+          <div class="cam__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="6.5" width="13" height="11" rx="2"/><path d="M15.5 11l6-3.4v8.8l-6-3.4"/></svg></div>
+          <div class="cam__meta cam__meta--bottom"><span>CAM-02</span><span>2026-10-21 16:20:41</span></div>
+        </div>
+        <div class="cam">
+          <div class="cam__noise"></div><div class="cam__scan"></div>
+          <div class="cam__meta cam__meta--top"><span>进口 人车门禁</span><span class="cam__rec"><span class="dot dot--pulse" style="color:#ff4d5e"></span>REC</span></div>
+          <div class="cam__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="6.5" width="13" height="11" rx="2"/><path d="M15.5 11l6-3.4v8.8l-6-3.4"/></svg></div>
+          <div class="cam__meta cam__meta--bottom"><span>CAM-05</span><span>2026-10-21 16:20:41</span></div>
+        </div>
+        <div class="cam">
+          <div class="cam__noise"></div><div class="cam__scan"></div>
+          <div class="cam__meta cam__meta--top"><span>二衬台车</span><span class="cam__rec"><span class="dot dot--pulse" style="color:#ff4d5e"></span>REC</span></div>
+          <div class="cam__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="6.5" width="13" height="11" rx="2"/><path d="M15.5 11l6-3.4v8.8l-6-3.4"/></svg></div>
+          <div class="cam__meta cam__meta--bottom"><span>CAM-08</span><span>2026-10-21 16:20:41</span></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ---------- 右栏 ---------- -->
+    <div class="col">
+
+      <section class="panel" style="flex:1.1">
+        <div class="panel__hd">
+          <h3 class="panel__title">预警统计 <i class="en">Warning Statistics</i></h3>
+          <div class="panel__extra">近 7 日</div>
+        </div>
+        <div class="panel__bd">
+          <div class="warn-chips">
+            <div class="warn-chip warn-chip--danger"><b>20</b><span>人员预警</span></div>
+            <div class="warn-chip warn-chip--warn"><b>12</b><span>步距预警</span></div>
+            <div class="warn-chip warn-chip--ok"><b>0</b><span>环境预警</span></div>
+            <div class="warn-chip warn-chip--ok"><b>0</b><span>气体预警</span></div>
+          </div>
+          <div class="warn-chart"><canvas id="chartWarn"></canvas></div>
+        </div>
+      </section>
+
+      <section class="panel" style="flex:1">
+        <div class="panel__hd">
+          <h3 class="panel__title">安全步距 <i class="en">Safe Step</i></h3>
+          <div class="panel__extra"><span class="tag tag--warn"><span class="dot dot--pulse"></span>预警</span></div>
+        </div>
+        <div class="panel__bd">
+          <div class="step-wrap">
+            <svg class="step-svg" viewBox="0 0 400 132" preserveAspectRatio="xMidYMid meet">
+              <defs>
+                <linearGradient id="stepG" x1="0" y1="1" x2="0" y2="0">
+                  <stop offset="0" stop-color="#0d3a7a"/><stop offset="1" stop-color="#2f8dff" stop-opacity=".6"/>
+                </linearGradient>
+                <pattern id="stepHatch" width="7" height="7" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+                  <line x1="0" y1="0" x2="0" y2="7" stroke="rgba(255,122,47,.35)" stroke-width="1.2"/>
+                </pattern>
+              </defs>
+
+              <!-- 台阶剖面 -->
+              <path d="M10 104 V88 H98 V64 H234 V42 H322 V104 Z" fill="url(#stepG)" opacity=".55" stroke="rgba(120,190,255,.55)" stroke-width="1"/>
+              <rect x="322" y="42" width="68" height="62" fill="url(#stepHatch)" stroke="rgba(255,122,47,.4)"/>
+              <path d="M6 104 H394" stroke="rgba(120,190,255,.45)" stroke-width="1"/>
+
+              <!-- 掌子面 -->
+              <line x1="322" y1="34" x2="322" y2="104" stroke="#ff7a2f" stroke-width="1.6" stroke-dasharray="4 3"/>
+              <text x="356" y="30" fill="#ffb98a" font-size="9.5" text-anchor="middle">掌子面</text>
+
+              <!-- 区块名 -->
+              <text x="54" y="100" fill="#9fc8ef" font-size="9.5" text-anchor="middle">仰拱</text>
+              <text x="166" y="76" fill="#9fc8ef" font-size="9.5" text-anchor="middle">下台阶</text>
+              <text x="278" y="54" fill="#9fc8ef" font-size="9.5" text-anchor="middle">上台阶</text>
+
+              <!-- 尺寸标注 -->
+              <g stroke="#5fb2ff" stroke-width="1" fill="none">
+                <path d="M98 112 h136"/><path d="M234 112 h88"/>
+                <path d="M98 108 v8"/><path d="M234 108 v8"/><path d="M322 108 v8"/>
+              </g>
+              <text x="166" y="126" fill="#ff8b96" font-size="9" text-anchor="middle" font-family="Bahnschrift,sans-serif">46 m</text>
+              <text x="278" y="126" fill="#ffc845" font-size="9" text-anchor="middle" font-family="Bahnschrift,sans-serif">12 m</text>
+            </svg>
+            <div class="step-rows">
+              <div class="step-row">
+                <span class="name">上台阶 → 下台阶</span>
+                <div class="meter"><div class="meter__fill meter__fill--warn" style="width:100%"></div></div>
+                <span class="v">12 m</span>
+              </div>
+              <div class="step-row">
+                <span class="name">下台阶 → 仰拱</span>
+                <div class="meter"><div class="meter__fill meter__fill--danger" style="width:92%"></div></div>
+                <span class="v">46 m</span>
+              </div>
+              <div class="step-row">
+                <span class="name">二衬 → 掌子面</span>
+                <div class="meter"><div class="meter__fill" style="width:64%"></div></div>
+                <span class="v">78 m</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" style="flex:1.05">
+        <div class="panel__hd">
+          <h3 class="panel__title">环境监测 <i class="en">Gas Monitoring</i></h3>
+          <div class="panel__extra"><span class="tag tag--ok"><span class="dot"></span>全部正常</span></div>
+        </div>
+        <div class="panel__bd">
+          <div class="gas-list" id="gasList"></div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- ================= 底部预警滚动 ================= -->
+  <footer class="ticker">
+    <div class="ticker__label"><span class="dot dot--pulse" style="color:#fff"></span>实时预警</div>
+    <div class="ticker__view">
+      <div class="ticker__track" id="tickerTrack"></div>
+    </div>
+    <div class="ticker__meta">数据更新 <b id="updateTime">16:20:33</b> · 设备在线率 <b>97.8%</b></div>
+  </footer>
+
+  <!-- ================= 视频监控弹窗 ================= -->
+  <div class="modal" id="modalVideo" role="dialog" aria-modal="true" aria-label="视频监控">
+    <div class="modal__box">
+      <div class="modal__hd">
+        <h3 class="modal__title">视频监控 <i class="en" style="font-family:var(--font-num);font-size:11px;color:rgba(200,226,255,.45);letter-spacing:1.4px;font-style:normal">VIDEO SURVEILLANCE</i></h3>
+        <button class="modal__close" id="modalClose" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal__grid" id="modalGrid"></div>
+    </div>
+  </div>
+
+</div>
+
+<script src="assets/js/mock.js"></script>
+<script src="assets/js/chart.js"></script>
+<script src="assets/js/screen.js"></script>
+</body>
+</html>

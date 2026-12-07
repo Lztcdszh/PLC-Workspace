@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>综合场站大宗骨料智慧管控平台</title>
+<meta name="description" content="综合场站大宗骨料智慧管控平台：场站骨料库存盘点与设备状态监控">
+<link rel="stylesheet" href="console/css/console.css">
+</head>
+<body class="console-page">
+
+<div id="app">
+
+  <!-- ================= 顶部栏 ================= -->
+  <header class="topbar">
+    <div class="topbar__bg"></div>
+
+    <div class="brand" title="骨料库存盘点 · 设备状态监控">
+      <svg class="brand__logo" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M24 3 43 13.5v21L24 45 5 34.5v-21L24 3z" stroke="#38e1ff" stroke-opacity=".55" stroke-width="1.4"/>
+        <path d="M24 8 38 16v16L24 40 10 32V16L24 8z" stroke="#2f8dff" stroke-opacity=".35" stroke-width="1"/>
+        <path d="M13 31h5l3-9 4 14 3-8h7" stroke="#7fd6ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <h1 class="brand__title">综合场站大宗骨料智慧管控平台</h1>
+        <p class="brand__sub">骨料库存盘点 · 设备状态监控</p>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <button class="nav__tab is-active" data-view="overview">总览大屏</button>
+      <button class="nav__tab" data-view="projects">项目管理</button>
+      <button class="nav__tab" data-view="alarms">告警中心<i class="nav__badge" id="navAlarmBadge" hidden>0</i></button>
+      <button class="nav__tab" data-view="query">数据查询</button>
+      <button class="nav__tab" data-view="settings">系统设置</button>
+    </nav>
+
+    <div class="topbar__right">
+      <div class="conn" id="connState" title="平台与 broker 的连接状态">
+        <span class="dot dot--pulse"></span><span id="connText">连接中</span>
+      </div>
+      <div class="clock">
+        <span class="clock__date" id="clockDate">—</span>
+        <strong class="clock__time" id="clockTime">--:--:--</strong>
+      </div>
+      <a class="icon-btn" href="/" title="打开实时看板" aria-label="实时看板">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15l3-4 3 3 4-6"/>
+        </svg>
+      </a>
+      <button class="icon-btn" id="btnFull" title="全屏显示" aria-label="全屏显示">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+          <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= 视图区 ================= -->
+  <main class="views">
+
+    <!-- ---------- 总览大屏 ---------- -->
+    <section class="view is-active" id="view-overview">
+      <div class="layout">
+
+        <div class="col">
+          <section class="panel" style="flex:none">
+            <div class="panel__hd">
+              <h3 class="panel__title">平台概况 <i class="en">Overview</i></h3>
+              <div class="panel__extra"><span class="dot dot--pulse" style="color:var(--c-green)"></span>实时</div>
+            </div>
+            <div class="panel__bd">
+              <div class="kpi-grid" id="kpiGrid"></div>
+            </div>
+          </section>
+
+          <section class="panel" style="flex:1">
+            <div class="panel__hd">
+              <h3 class="panel__title">消息量趋势 <i class="en">Throughput</i></h3>
+              <div class="panel__extra">近 60 分钟 · 条/分钟</div>
+            </div>
+            <div class="panel__bd"><canvas id="chartTrend"></canvas></div>
+          </section>
+
+          <section class="panel" style="flex:1.1">
+            <div class="panel__hd">
+              <h3 class="panel__title">项目状态 <i class="en">Projects</i></h3>
+              <div class="panel__extra" id="projCount">—</div>
+            </div>
+            <div class="panel__bd"><ul class="proj-list" id="projList"></ul></div>
+          </section>
+        </div>
+
+        <div class="center">
+          <section class="stage">
+            <div class="stage__hd">
+              <h2 class="stage__title" id="stageTitle">项目监视矩阵 <i class="en">Project Matrix</i></h2>
+              <div class="panel__extra">
+                <span>数据时间 <b class="num" id="stageTime" style="color:var(--c-cyan)">--:--:--</b></span>
+              </div>
+            </div>
+            <div class="stage__body">
+              <div class="chips" id="ovChips"></div>
+              <div class="matrix" id="matrix"></div>
+            </div>
+          </section>
+
+          <section class="panel" style="flex:none;height:236px">
+            <div class="panel__hd">
+              <h3 class="panel__title">实时消息流水 <i class="en">Live Messages</i></h3>
+              <div class="panel__extra">
+                <span class="tag tag--ok" id="liveTag"><span class="dot"></span>订阅中</span>
+              </div>
+            </div>
+            <div class="panel__bd"><div class="msg-flow" id="msgFlow"></div></div>
+          </section>
+        </div>
+
+        <div class="col">
+          <section class="panel" style="flex:1.05">
+            <div class="panel__hd">
+              <h3 class="panel__title">告警统计 <i class="en">Alarms</i></h3>
+              <div class="panel__extra"><a class="link" data-goto="alarms">查看全部</a></div>
+            </div>
+            <div class="panel__bd">
+              <div class="warn-chips" id="warnChips"></div>
+              <ul class="event-list" id="eventList"></ul>
+            </div>
+          </section>
+
+          <section class="panel" style="flex:1">
+            <div class="panel__hd">
+              <h3 class="panel__title">系统状态 <i class="en">System</i></h3>
+              <div class="panel__extra"><a class="link" data-goto="settings">设置</a></div>
+            </div>
+            <div class="panel__bd"><ul class="sys-list" id="sysList"></ul></div>
+          </section>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ---------- 项目管理 ---------- -->
+    <section class="view" id="view-projects">
+      <div class="layout layout--2">
+        <div class="col col--narrow">
+          <section class="panel" style="flex:1">
+            <div class="panel__hd">
+              <h3 class="panel__title">项目列表 <i class="en">Projects</i></h3>
+              <div class="panel__extra" id="pListCount">—</div>
+            </div>
+            <div class="panel__bd">
+              <div class="search"><input id="projSearch" type="search" placeholder="搜索项目 / 点位 / 主题" autocomplete="off"></div>
+              <ul class="proj-list proj-list--pick" id="projPick"></ul>
+            </div>
+          </section>
+        </div>
+        <div class="col">
+          <section class="panel" style="flex:1">
+            <div class="panel__hd">
+              <h3 class="panel__title" id="pDetailTitle">项目详情 <i class="en">Detail</i></h3>
+              <div class="panel__extra" id="pDetailExtra"></div>
+            </div>
+            <div class="panel__bd">
+              <div class="detail" id="pDetail"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- 告警中心 ---------- -->
+    <section class="view" id="view-alarms">
+      <div class="layout layout--1">
+        <section class="panel" style="flex:1">
+          <div class="panel__hd">
+            <h3 class="panel__title">告警事件 <i class="en">Alarm Events</i></h3>
+            <div class="panel__extra">
+              <div class="filters">
+                <select id="fProject"><option value="">全部项目</option></select>
+                <select id="fLevel">
+                  <option value="">全部等级</option>
+                  <option value="alarm">告警</option>
+                  <option value="warn">预警</option>
+                  <option value="offline">离线</option>
+                  <option value="ok">恢复</option>
+                </select>
+                <label class="check"><input type="checkbox" id="fUnacked"> 仅未确认</label>
+                <button class="btn btn--ghost" id="btnRefreshAlarms">刷新</button>
+                <button class="btn" id="btnAckAll">全部确认</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel__bd">
+            <div class="table-wrap">
+              <table class="table" id="alarmTable">
+                <thead>
+                  <tr>
+                    <th style="width:170px">时间</th><th style="width:130px">项目</th><th>点位</th>
+                    <th style="width:90px">类型</th><th style="width:90px">等级</th><th style="width:110px">数值</th>
+                    <th>说明</th><th style="width:90px">状态</th><th style="width:90px">操作</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ---------- 数据查询 ---------- -->
+    <section class="view" id="view-query">
+      <div class="layout layout--1">
+        <section class="panel" style="flex:none">
+          <div class="panel__hd">
+            <h3 class="panel__title">查询条件 <i class="en">Query</i></h3>
+            <div class="panel__extra" id="qMeta"></div>
+          </div>
+          <div class="panel__bd">
+            <div class="filters filters--row">
+              <label class="field"><span>项目</span><select id="qProject"></select></label>
+              <label class="field"><span>点位</span><select id="qTopic"></select></label>
+              <label class="field"><span>时间窗</span>
+                <select id="qWindow">
+                  <option value="15">近 15 分钟</option>
+                  <option value="60" selected>近 1 小时</option>
+                  <option value="360">近 6 小时</option>
+                  <option value="1440">近 24 小时</option>
+                  <option value="10080">近 7 天</option>
+                </select>
+              </label>
+              <button class="btn" id="btnQuery">查询</button>
+              <button class="btn btn--ghost" id="btnExport">导出 CSV</button>
+            </div>
+          </div>
+        </section>
+
+        <div class="layout layout--q">
+          <section class="panel" style="flex:1.4">
+            <div class="panel__hd">
+              <h3 class="panel__title">历史曲线 <i class="en">Trend</i></h3>
+              <div class="panel__extra" id="qStat"></div>
+            </div>
+            <div class="panel__bd"><canvas id="chartQuery"></canvas></div>
+          </section>
+          <section class="panel" style="flex:1">
+            <div class="panel__hd">
+              <h3 class="panel__title">原始数据 <i class="en">Records</i></h3>
+              <div class="panel__extra" id="qRows">—</div>
+            </div>
+            <div class="panel__bd">
+              <div class="table-wrap">
+                <table class="table table--compact" id="qTable">
+                  <thead><tr><th style="width:170px">时间</th><th style="width:110px">数值</th><th>报文</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- 系统设置 ---------- -->
+    <section class="view" id="view-settings">
+      <div class="layout layout--settings">
+        <div class="col">
+          <section class="panel" style="flex:1">
+            <div class="panel__hd">
+              <h3 class="panel__title">内置 Broker <i class="en">Embedded Broker</i></h3>
+              <div class="panel__extra" id="sBrokerTag"></div>
+            </div>
+            <div class="panel__bd"><div class="settings" id="sBroker"></div></div>
+          </section>
+          <section class="panel" style="flex:1">
+            <div class="panel__hd">
+              <h3 class="panel__title">平台连接 <i class="en">Connection</i></h3>
+              <div class="panel__extra" id="sConnTag"></div>
+            </div>
+            <div class="panel__bd"><div class="settings" id="sConn"></div></div>
+          </section>
+        </div>
+        <div class="col">
+          <section class="panel" style="flex:1">
+            <div class="panel__hd">
+              <h3 class="panel__title">历史数据落盘 <i class="en">History</i></h3>
+              <div class="panel__extra" id="sHistTag"></div>
+            </div>
+            <div class="panel__bd"><div class="settings" id="sHist"></div></div>
+          </section>
+          <section class="panel" style="flex:none">
+            <div class="panel__hd">
+              <h3 class="panel__title">维护操作 <i class="en">Maintenance</i></h3>
+              <div class="panel__extra">需二次确认</div>
+            </div>
+            <div class="panel__bd"><div class="settings" id="sMaint"></div></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= 底部预警滚动 ================= -->
+  <footer class="ticker">
+    <div class="ticker__label"><span class="dot dot--pulse" style="color:#fff"></span>实时告警</div>
+    <div class="ticker__view"><div class="ticker__track" id="tickerTrack"></div></div>
+    <div class="ticker__meta">数据更新 <b id="updateTime">--:--:--</b> · 在线率 <b id="onlineRate">—</b></div>
+  </footer>
+
+</div>
+
+<!-- ================= 弹窗 ================= -->
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="modal__box">
+    <div class="modal__hd">
+      <h3 class="modal__title" id="modalTitle">—</h3>
+      <button class="modal__close" id="modalClose" aria-label="关闭">✕</button>
+    </div>
+    <div class="modal__bd" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script src="console/js/api.js"></script>
+<script src="console/js/charts.js"></script>
+<script src="console/js/app.js"></script>
+</body>
+</html>

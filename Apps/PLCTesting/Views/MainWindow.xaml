@@ -365,7 +365,7 @@
                             <myplc:PlcSelectButton Canvas.Left="485" Canvas.Top="292" Width="66" Height="32" ButtonText="选定" WriteValue="58" WriteTagAddress="DB1.DBW250" WriteTagName="小车设定位置" />
                             <Ellipse Canvas.Left="317" Canvas.Top="241" Width="34" Height="34" Fill="#262626" Stroke="#409EFF" StrokeThickness="2" />
                             <TextBlock Canvas.Left="284" Canvas.Top="192" Width="100" Text="" FontSize="13" FontWeight="Bold" Foreground="#E8E8E8" TextAlignment="Center" />
-                            <myplc:PlcNumericInput Canvas.Left="367" Canvas.Top="40" Width="118" Height="44" Label="降速时间(0.1s)" TagName="降速时间61" TagAddress="DB1.DBW300" DataType="Int16" FormatString="F0" />
+                            <myplc:PlcNumericInput Canvas.Left="367" Canvas.Top="36" Width="118" Height="44" Label="降速时间(0.1s)" TagName="降速时间61" TagAddress="DB1.DBW300" DataType="Int16" FormatString="F0" HorizontalAlignment="Center" VerticalAlignment="Top" />
                             <Ellipse Canvas.Left="133" Canvas.Top="241" Width="34" Height="34" Fill="#262626" Stroke="#409EFF" StrokeThickness="2" />
                             <TextBlock Canvas.Left="100" Canvas.Top="192" Width="100" Text="正极限位" FontSize="13" FontWeight="SemiBold" Foreground="#E8E8E8" TextAlignment="Center" />
 

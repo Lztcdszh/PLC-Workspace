@@ -2,7 +2,7 @@
   "name": "mqtt-monitor",
   "version": "1.0.0",
   "private": true,
-  "description": "MQTT 实时数据监视平台 —— 连接任意 MQTT broker，实时看板 / 曲线 / 告警 / 消息流水",
+  "description": "综合场站大宗骨料智慧管控平台 —— 骨料库存盘点与设备状态监控；内置 MQTT Broker / 实时看板 / 管理平台 / 告警 / 历史数据",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

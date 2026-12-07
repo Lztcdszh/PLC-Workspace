@@ -1,10 +1,12 @@
 'use strict';
 
 /**
- * MQTT 实时数据监视平台 —— 服务端入口
+ * 综合场站大宗骨料智慧管控平台 —— 服务端入口
  *
- * 平台自带 MQTT Broker（默认监听 1883），设备把 MQTT 地址指过来即可被监视；
- * 同时也能作为客户端连接外部 broker。两种模式并存，随时切换。
+ * 用于场站骨料库存盘点与设备状态监控：料位、重量类点位核对库存，
+ * 温度、电流、转速、压力类点位监视设备运行状态。
+ * 自带 MQTT Broker（默认监听 1883），设备直连即可接入；
+ * 也可作为客户端连接外部 broker，两种模式随时切换。
  *
  * 用法：
  *   node server.js                    启动平台（Web 端口 8090，Broker 端口 1883）
@@ -29,6 +31,7 @@ const { WsHub } = require('./src/wsHub');
 const { EmbeddedBroker } = require('./src/embeddedBroker');
 const { createServer } = require('./src/staticServer');
 const { HistoryStore } = require('./src/historyStore');
+const { Insight } = require('./src/insight');
 const configStore = require('./src/configStore');
 
 // ---------------- 命令行参数 ----------------
@@ -79,8 +82,16 @@ function flushMessages() {
   pending = [];
 }
 
+// 洞察层：点位台账 / 项目聚合 / 告警事件 / 趋势（管理平台 public/console.html 用）
+const insight = new Insight({
+  config: configStore,
+  dir: path.resolve(startupConfig.history?.dir || path.join(__dirname, 'data')),
+});
+insight.start();
+
 bridge.on('message', (record) => {
   history.record(record);          // 先落盘（入队），再考虑推前端
+  insight.onMessage(record);       // 台账与告警判定
   pending.push(record);
   if (VERBOSE) console.log(`[mqtt] ${record.topic} = ${record.payload}`);
   if (pending.length >= FLUSH_MAX) {
@@ -97,7 +108,7 @@ bridge.on('stats', (stats) => hub.broadcast('stats', stats));
 // 内置 broker 的台账变化（设备接入/断开/踢人）推给页面
 broker.onChange = (snap) => hub.broadcast('broker', snap);
 
-const server = createServer({ bridge, hub, config, broker, history, startedAt });
+const server = createServer({ bridge, hub, config, broker, history, insight, startedAt });
 hub.attach(server);
 
 // 浏览器页面打开/刷新时，补发连接状态、主题清单、broker 台账，
@@ -119,7 +130,7 @@ server.listen(PORT, HOST, async () => {
 
   console.log('');
   console.log('  ╔══════════════════════════════════════════════════════╗');
-  console.log('  ║        MQTT 实时数据监视平台  已启动                 ║');
+  console.log('  ║        综合场站大宗骨料智慧管控平台  已启动          ║');
   console.log('  ╚══════════════════════════════════════════════════════╝');
   console.log('');
   console.log(`  本机访问   http://127.0.0.1:${PORT}`);
@@ -159,6 +170,7 @@ server.listen(PORT, HOST, async () => {
         port: wantPort,
         username: startupConfig.broker?.username || '',
         password: startupConfig.broker?.password || '',
+        tls: startupConfig.broker?.tls || {},
       });
       brokerPort = port;
       configStore.save({ broker: { enabled: true, port } });
@@ -169,6 +181,11 @@ server.listen(PORT, HOST, async () => {
       }
       console.log('  设备接入地址（把设备的 MQTT 服务器指向这里）：');
       for (const addr of broker.getAddresses()) console.log(`      tcp://${addr}`);
+      const tlsSnap = broker.getSnapshot().tls;
+      if (tlsSnap?.enabled) {
+        console.log('  加密接入地址（MQTTS，设备端用 mqtts://）：');
+        for (const addr of tlsSnap.addresses) console.log(`      mqtts://${addr}`);
+      }
       if (startupConfig.broker?.username) console.log(`      账号：${startupConfig.broker.username}（已启用鉴权）`);
       console.log('');
 
@@ -249,6 +266,7 @@ async function shutdown(signal) {
   console.log(`\n[平台] 收到 ${signal}，正在关闭 ...`);
   bridge.destroy();
   hub.close();
+  insight.stop();
   try { history.close(); } catch (err) { console.error('[history] 关闭失败:', err.message); }
   try { await broker.stop(); } catch { /* ignore */ }
   server.close(() => process.exit(0));
